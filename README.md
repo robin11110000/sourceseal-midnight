@@ -50,8 +50,8 @@ Today that means **sharing supplier identities** (which exposes sourcing strateg
 | 5 | Supplier (optional) | `discloseBatchReport(batchId)`: **selective disclosure** of one batch's raw report, proven to open the stored commitment, callable only by the producer. | That one report |
 | 6 | Regulator | `recallBatch(batchId)`: marks a certificate recalled **without learning who produced it**. The producer can still self-identify via its owner tag. | `recalled` status |
 
-![demo](docs/screenshots/demo-roles.jpg)
-![ledger vs private state](docs/screenshots/demo-ledger.jpg)
+![demo](docs/screenshots/01-roles-and-verify.jpg)
+![ledger vs private state](docs/screenshots/02-ledger-private-rejections.jpg)
 
 ---
 
