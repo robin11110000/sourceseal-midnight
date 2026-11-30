@@ -1,0 +1,22 @@
+✓ src/test/sourceseal.test.ts > SourceSeal: deployment & policy > stores the regulator public key and the initial policy 164ms
+✓ src/test/sourceseal.test.ts > SourceSeal: deployment & policy > only the regulator can approve suppliers or change policy 92ms
+✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > approved supplier with compliant QA certifies a batch 96ms
+✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > unapproved supplier is rejected even with perfect QA 56ms
+✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > rejects a cold-chain excursion over the limit 61ms
+✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > rejects a defect rate over the limit 69ms
+✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > a batch that failed passes after the regulator relaxes the policy (version recorded) 78ms
+✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > a batch id cannot be certified twice (by anyone) 82ms
+✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > a supplier approved later can still prove membership (historic roots) 100ms
+✓ src/test/sourceseal.test.ts > SourceSeal: privacy properties > owner tags of two batches from the same supplier are unlinkable 111ms
+✓ src/test/sourceseal.test.ts > SourceSeal: privacy properties > the public ledger never contains the supplier key, its commitment-free identity, or raw QA values 102ms
+✓ src/test/sourceseal.test.ts > SourceSeal: privacy properties > the commitment is hiding: same report + different salt gives a different commitment 1ms
+✓ src/test/sourceseal.test.ts > SourceSeal: selective disclosure & recall > the producing supplier can disclose the QA report of one batch 99ms
+✓ src/test/sourceseal.test.ts > SourceSeal: selective disclosure & recall > another supplier cannot disclose (or fake) someone else's batch report 93ms
+✓ src/test/sourceseal.test.ts > SourceSeal: selective disclosure & recall > the producer cannot disclose a different report than the one committed 96ms
+✓ src/test/sourceseal.test.ts > SourceSeal: selective disclosure & recall > the regulator can recall a batch without knowing who made it; only the regulator can 106ms
+✓ src/test/sourceseal.test.ts > SourceSeal: malicious clients (forged witnesses) > a forged Merkle path for an unapproved supplier is rejected by the circuit itself 56ms
+✓ src/test/sourceseal.test.ts > SourceSeal: malicious clients (forged witnesses) > a path whose leaf is not the caller's commitment is rejected 47ms
+✓ src/test/sourceseal.test.ts > SourceSeal: malicious clients (forged witnesses) > a lying QA witness cannot bypass the policy check (values are constrained in-circuit) 52ms
+Test Files  1 passed (1)
+Tests  19 passed (19)
+Duration  3.70s (transform 550ms, setup 0ms, collect 834ms, tests 1.56s, environment 0ms, prepare 630ms)

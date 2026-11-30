@@ -1,0 +1,13 @@
+Network   : Midnight preview
+Indexer   : https://indexer.preview.midnight.network/api/v4/graphql
+Contract  : 4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02
+
+regulator key hash : 0348a82b28f51c2e8e5efaaafd987c919e02a6782cc32b48e75ac00d585a49b7
+policy (v1)      : excursion <= 30 min, defects <= 50 bps
+approved suppliers : 1 (Merkle leaves, no names)
+certified batches  : 2
+certificates:
+  LOT-PREVIEW-0001   status=active   policy=v1 qaCommitment=fae2b0e20112966f… ownerTag=67a2eda37bee0b01…
+  LOT-PREVIEW-0002   status=recalled policy=v1 qaCommitment=ef34455fcaf3e9e7… ownerTag=44bce6f1600cf4a3…
+selectively disclosed reports:
+  LOT-PREVIEW-0001   excursion=12 min, defects=20 bps

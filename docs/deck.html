@@ -1,172 +1,254 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>SourceSeal — Pitch Deck</title>
-<style>
-  @page { size: 1280px 720px; margin: 0; }
-  :root { --ink:#0f1729; --muted:#5b6478; --accent:#4f46e5; --bg:#ffffff; --soft:#eef0fb; --ok:#0f8a5f; --bad:#b42318; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; color:var(--ink); background:#ddd; }
-  .slide { width:1280px; height:720px; background:var(--bg); padding:64px 80px; position:relative; page-break-after:always; overflow:hidden; margin:0 auto 24px; }
-  @media print { body{background:none} .slide{margin:0} }
-  h1 { font-size:64px; margin:0 0 12px; letter-spacing:-1px; }
-  h2 { font-size:40px; margin:0 0 28px; letter-spacing:-0.5px; }
-  p, li { font-size:24px; line-height:1.45; color:var(--ink); }
-  .muted { color:var(--muted); }
-  .tag { display:inline-block; background:var(--soft); color:var(--accent); font-weight:600; padding:6px 14px; border-radius:999px; font-size:18px; margin-right:8px; }
-  .foot { position:absolute; bottom:28px; left:80px; right:80px; display:flex; justify-content:space-between; color:var(--muted); font-size:16px; }
-  .cols { display:grid; grid-template-columns:1fr 1fr; gap:40px; }
-  .card { background:var(--soft); border-radius:16px; padding:24px 28px; }
-  .card h3 { margin:0 0 10px; font-size:24px; }
-  .card p, .card li { font-size:20px; margin:4px 0; }
-  table { border-collapse:collapse; width:100%; font-size:20px; }
-  td, th { padding:10px 12px; border-bottom:1px solid #d9dcea; text-align:left; vertical-align:top; }
-  th { color:var(--muted); font-weight:600; }
-  code { font-family: Consolas, monospace; background:var(--soft); padding:2px 6px; border-radius:6px; font-size:0.9em; }
-  .flow { display:flex; gap:16px; align-items:stretch; margin-top:12px; }
-  .flow .card { flex:1; }
-  .arrow { align-self:center; font-size:36px; color:var(--accent); }
-  .big { font-size:30px; }
-  .accent { color:var(--accent); }
-</style>
-</head>
-<body>
-
-<section class="slide">
-  <div style="margin-top:120px">
-    <span class="tag">Midnight</span><span class="tag">Compact</span><span class="tag">Supply chain</span>
-    <h1 style="margin-top:28px">SourceSeal</h1>
-    <p class="big muted">Prove a batch is safe and came from a certified supplier,<br>without exposing who made it or the raw QA data.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SourceSeal Pitch Deck</title><style>
+@page { size: 1280px 720px; margin: 0; }
+:root { --ink:#0f1729; --muted:#5b6478; --accent:#4f46e5; --soft:#eef0fb; --line:#d9dcea; --ok:#0f8a5f; --bad:#b42318; --priv:#fff4e5; --privline:#f0b35c; --pubbg:#e8efff; }
+* { box-sizing:border-box; }
+body { margin:0; background:#c9ccd6; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); }
+.slide { width:1280px; height:720px; background:#fff; padding:44px 64px 56px; position:relative; overflow:hidden; margin:0 auto 20px; break-after:page; page-break-after:always; }
+@media print { body{background:none} .slide{margin:0} }
+.kicker { font-size:15px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+h2 { font-size:34px; line-height:1.15; margin:0 0 22px; letter-spacing:-.5px; }
+h1 { font-size:84px; margin:10px 0 14px; letter-spacing:-2px; }
+h3 { margin:0 0 8px; font-size:22px; }
+.h3 { font-size:19px; color:var(--accent); margin:12px 0 4px; }
+p, li { font-size:21px; line-height:1.42; margin:6px 0; }
+.small2 li { font-size:18px; margin:3px 0; } .small2 { margin:2px 0; padding-left:22px; }
+code { font-family:Consolas,"Cascadia Mono",monospace; background:var(--soft); padding:1px 6px; border-radius:5px; font-size:.88em; word-break:break-all; }
+.muted { color:var(--muted); font-size:17px; }
+.foot { position:absolute; left:64px; right:64px; bottom:20px; display:flex; justify-content:space-between; font-size:14px; color:var(--muted); }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:30px; align-items:start; }
+.tightcols { grid-template-columns: 520px 1fr; margin-top:16px; }
+.card { background:var(--soft); border-radius:16px; padding:18px 24px; }
+.card.warn { background:#fdf0ee; } .card.priv { background:var(--priv); border:1.5px dashed var(--privline); } .card.pub { background:var(--pubbg); }
+.card ul { margin:6px 0; padding-left:22px; } .card li { font-size:19px; margin:4px 0; }
+.card p { font-size:19px; }
+.banner { margin-top:26px; background:var(--ink); color:#fff; border-radius:14px; padding:16px 24px; font-size:24px; text-align:center; }
+.sub { font-size:21px; color:var(--ink); } .sub.tight { font-size:19px; margin:4px 0 8px; }
+ul.big li { font-size:25px; margin:10px 0; } ul.big.small li { font-size:19px; margin:6px 0; }
+.chips { margin-top:90px; } .chip { display:inline-block; background:var(--soft); color:var(--accent); font-weight:700; padding:7px 16px; border-radius:999px; font-size:17px; margin-right:10px; }
+.title-wrap { position:relative; } .lead { font-size:32px; line-height:1.35; color:#2b3550; margin:0 0 40px; }
+.grid3 { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:26px; } .meta { font-size:17px; } .meta code { font-size:15px; display:inline-block; }
+.lbl { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:4px; }
+.slide.title { padding-top:40px; background:linear-gradient(180deg,#fff 0%, #f3f4fd 100%); }
+.flow { display:flex; gap:12px; align-items:stretch; } .step { flex:1; background:var(--soft); border-radius:16px; padding:18px 20px; position:relative; }
+.step .num { position:absolute; top:-14px; left:16px; background:var(--accent); color:#fff; width:32px; height:32px; border-radius:50%; text-align:center; line-height:32px; font-weight:700; }
+.step h3 { margin-top:8px; } .step p { font-size:18px; } .arrow { align-self:center; font-size:30px; color:var(--accent); }
+.tag { display:inline-block; font-size:14px; font-weight:600; padding:4px 10px; border-radius:8px; margin-top:6px; } .tag.pub { background:var(--pubbg); color:#2a47a8; }
+.arch { display:flex; align-items:stretch; gap:6px; } .arch .box { flex:1; border-radius:16px; padding:14px 16px; min-width:0; }
+.arch .box h4 { margin:0 0 6px; font-size:20px; } .arch small { font-weight:400; color:var(--muted); font-size:14px; }
+.arch .box.priv { background:var(--priv); border:1.5px dashed var(--privline); } .arch .box.pub { background:var(--pubbg); } .arch .box.zk { background:#eaf7f0; border:1.5px solid #9ad7b8; }
+.arch ul, .arch ol { padding-left:20px; margin:4px 0; } .arch li { font-size:16px; margin:3px 0; line-height:1.3; }
+.arch .cap { font-size:13px; color:var(--muted); margin-top:8px; border-top:1px solid rgba(0,0,0,.1); padding-top:6px; }
+.mid { width:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:30px; color:var(--accent); } .pill { font-size:11px; font-weight:700; color:var(--muted); text-align:center; line-height:1.1; }
+.note { margin-top:18px; font-size:18px; color:var(--muted); }
+.codewrap { display:grid; grid-template-columns:690px 1fr; gap:22px; align-items:start; }
+pre.code { margin:0; background:#0f1729; color:#e6e9f5; border-radius:14px; padding:16px 18px; font-family:Consolas,"Cascadia Mono",monospace; font-size:11.6px; line-height:1.45; overflow:hidden; height:520px; white-space:pre; }
+.c { color:#7d89ad; } .k { color:#c4a5ff; } .f { color:#7cd4ff; } .s { color:#9be0a8; }
+.callouts { display:flex; flex-direction:column; gap:10px; } .co { background:var(--soft); border-radius:12px; padding:10px 14px; font-size:16px; line-height:1.35; } .co code { font-size:13px; }
+.tbl { width:100%; border-collapse:collapse; font-size:17px; } .tbl th, .tbl td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; } .tbl th { color:var(--muted); font-weight:600; font-size:14px; text-transform:uppercase; letter-spacing:.05em; }
+.tx-tbl td { font-size:15px; padding:6px 8px; } code.tx { font-size:12.5px; padding:1px 4px; }
+.cmp td, .cmp th { text-align:center; } .cmp td:first-child, .cmp th:first-child { text-align:left; } .cmp .hl { background:#e9e7ff; font-weight:700; color:var(--accent); }
+.shotslide { padding-top:36px; } .shot { display:block; width:1152px; border-radius:12px; border:1px solid var(--line); box-shadow:0 4px 18px rgba(15,23,41,.12); margin:0 auto; }
+.cap2 { font-size:17px; margin:10px 4px 0; color:#2b3550; line-height:1.35; }
+.crop { position:relative; overflow:hidden; border-radius:10px; border:1px solid var(--line); box-shadow:0 3px 12px rgba(15,23,41,.10); } .crop img { position:absolute; max-width:none; }
+.evid { display:grid; grid-template-columns:1fr 250px; gap:20px; align-items:center; background:var(--soft); border-radius:14px; padding:12px 18px; margin-bottom:12px; font-size:16px; } code.addr { font-size:17px; background:#fff; display:inline-block; margin-top:2px; }
+.verify { margin-top:10px; font-size:16px; } .verify pre { margin:6px 0 0; }
+pre.term { background:#0f1729; color:#d6dbef; border-radius:10px; padding:10px 14px; font-family:Consolas,monospace; font-size:13.5px; line-height:1.4; margin:6px 0; white-space:pre-wrap; }
+.qa .termbox { background:#0f1729; color:#d6dbef; border-radius:14px; padding:12px 16px; font-family:Consolas,monospace; font-size:12.2px; line-height:1.38; height:540px; overflow:hidden; }
+.tg { color:#7cd4ff; margin-top:6px; font-weight:700; } .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ok { color:#46d39a; }
+.result { margin-top:12px; background:#eaf7f0; border:1.5px solid #9ad7b8; border-radius:12px; padding:10px 16px; font-size:19px; }
+.addr2 { font-size:12.5px; }
+</style></head><body>
+<section class="slide title">
+<div class="title-wrap">
+  <div class="chips"><span class="chip">Midnight Preview · live</span><span class="chip">Compact 0.36.1</span><span class="chip">19 / 19 tests</span><span class="chip">Apache-2.0</span></div>
+  <h1>🔏 SourceSeal</h1>
+  <p class="lead">Prove a batch is safe and came from an <b>approved supplier</b>,<br>without revealing <b>who made it</b> or the <b>raw QA data</b>.</p>
+  <div class="grid3 meta">
+    <div><div class="lbl">Deployed contract (Midnight Preview)</div><code>4b37d66afa378476ac61a40ffdb2146b<br>38bf63f663150b66594ef4b9aefefe02</code></div>
+    <div><div class="lbl">Live demo</div><code>sourceseal-midnight.vercel.app</code><div class="lbl" style="margin-top:14px">Source</div><code>github.com/robin11110000/sourceseal-midnight</code></div>
+    <div><div class="lbl">Program</div>Akindo × Midnight<br><b>Build Privacy-First Apps on Midnight</b><br>Wave 3 · supply chain / manufacturing</div>
   </div>
-  <div class="foot"><span>Build Privacy-First Apps on Midnight · Wave 3</span><span>Apache-2.0</span></div>
-</section>
-
-<section class="slide">
-  <h2>The problem: supply-chain trust forces data leaks</h2>
-  <div class="cols">
-    <div>
-      <p>Pharma, vaccine and food buyers must verify that every batch:</p>
-      <ul>
-        <li>comes from an <b>audited, approved</b> manufacturer</li>
-        <li>stayed inside its <b>cold-chain</b> range</li>
-        <li>passed <b>QA defect</b> thresholds</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Today, proving that means sharing</h3>
-      <ul>
-        <li>supplier identities, so competitors learn the sourcing strategy</li>
-        <li>raw sensor logs and defect data, which are commercially sensitive</li>
-        <li>PDF certificates that are easy to forge and impossible to recall cleanly</li>
-      </ul>
-    </div>
+</div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>1 / 14</span></div></section>
+<section class="slide "><div class="kicker">The problem</div><h2>Supply-chain trust forces a choice: transparency or confidentiality</h2>
+<div class="cols">
+  <div>
+    <p class="sub">Every pharma, vaccine and food buyer (and customs) must be able to confirm that a batch:</p>
+    <ul class="big">
+      <li>comes from an <b>audited, approved</b> manufacturer</li>
+      <li>stayed inside its <b>cold-chain</b> range</li>
+      <li>passed <b>QA defect</b> thresholds</li>
+      <li>can be <b>recalled</b> quickly if something is wrong</li>
+    </ul>
   </div>
-  <p class="muted" style="margin-top:28px">So companies choose between <b>transparency</b> and <b>confidentiality</b>. Midnight removes that trade-off.</p>
-  <div class="foot"><span>SourceSeal</span><span>2</span></div>
-</section>
-
-<section class="slide">
-  <h2>The solution: zero-knowledge batch certificates</h2>
-  <div class="flow">
-    <div class="card"><h3>1 · Regulator approves</h3><p>Adds an <b>opaque commitment</b> of the supplier key to an on-chain Merkle tree. No names on-chain.</p></div>
-    <div class="arrow">→</div>
-    <div class="card"><h3>2 · Supplier certifies</h3><p>A ZK proof shows: <i>I am in the tree</i> + <i>my QA report meets the policy</i>. Identity and numbers stay private.</p></div>
-    <div class="arrow">→</div>
-    <div class="card"><h3>3 · Anyone verifies</h3><p>Buyers and customs call <code>isCertified(batch)</code>. Recalls and selective disclosure are on demand.</p></div>
+  <div class="card warn">
+    <h3>What proving it costs today</h3>
+    <ul>
+      <li><b>Supplier identities leak</b>: competitors learn your sourcing strategy</li>
+      <li><b>Raw sensor and QA logs get shared</b>: commercially sensitive</li>
+      <li><b>PDF certificates</b> are easy to forge and impossible to recall cleanly</li>
+      <li><b>Shared ledgers stall</b>: nobody will publish their supplier list</li>
+    </ul>
   </div>
-  <p style="margin-top:36px">Public ledger: <b>policy, tree root, certificate (commitment + unlinkable tag + status)</b><br>
-     Private state: <b>supplier secret key, raw QA reports, commitment salts</b></p>
-  <div class="foot"><span>SourceSeal</span><span>3</span></div>
-</section>
+</div>
+<div class="banner">Midnight lets us prove the <i>facts</i> without publishing the <i>data</i>.</div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>2 / 14</span></div></section>
+<section class="slide "><div class="kicker">The idea</div><h2>The solution: zero-knowledge batch certificates</h2>
+<div class="flow">
+  <div class="step"><div class="num">1</div><h3>Regulator approves</h3><p>After an off-chain audit, adds only an <b>opaque commitment</b> of the supplier's key to an on-chain Merkle tree. <b>No names.</b></p><div class="tag pub">public: leaf + root</div></div>
+  <div class="arrow">➜</div>
+  <div class="step"><div class="num">2</div><h3>Supplier certifies</h3><p>A ZK proof shows <i>"I'm in the tree"</i> and <i>"my private QA report meets the policy"</i>. Identity and numbers stay private.</p><div class="tag pub">public: QA commitment + unlinkable tag</div></div>
+  <div class="arrow">➜</div>
+  <div class="step"><div class="num">3</div><h3>Anyone verifies</h3><p>Buyers and customs check a batch on-chain. The producer can <b>selectively disclose</b> one report; the regulator can <b>recall</b> without learning who made it.</p><div class="tag pub">public: status + disclosed report</div></div>
+</div>
+<div class="cols" style="margin-top:34px">
+  <div class="card"><h3>Public ledger</h3><p>regulator key hash · versioned QA policy · approved-supplier <code>HistoricMerkleTree</code> · certificates · disclosed reports</p></div>
+  <div class="card priv"><h3>Private state</h3><p>supplier secret key · raw QA reports + salts · the Merkle path (so <i>which</i> supplier you are never leaves your machine)</p></div>
+</div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>3 / 14</span></div></section>
+<section class="slide "><div class="kicker">Engineering</div><h2>Architecture: Midnight's dual-ledger model, used end to end</h2>
+<div class="arch">
+  <div class="box priv"><h4>🔒 Private state<br><small>user's machine only</small></h4>
+    <ul><li><code>supplierSecretKey</code></li><li><code>QaReport + salt</code> per batch</li><li>Merkle path (computed locally from the public tree)</li><li><code>regulatorSecretKey</code></li></ul>
+    <div class="cap">TypeScript witnesses · <code>witnesses.ts</code></div></div>
+  <div class="mid"><div class="pill">witness inputs</div>➜</div>
+  <div class="box zk"><h4>⚙️ Compact circuit<br><small><code>certifyBatch</code> → ZK proof</small></h4>
+    <ol><li>not already certified</li><li><code>path.leaf == H(secretKey)</code></li><li><code>checkRoot(root(path))</code> · historic roots</li><li><code>excursion ≤ policy</code></li><li><code>defects ≤ policy</code></li><li><code>disclose()</code> only the commitment + tag</li></ol>
+    <div class="cap">compiled by compactc 0.36.1 · 6 proof circuits</div></div>
+  <div class="mid"><div class="pill">disclosed values</div>➜</div>
+  <div class="box pub"><h4>🌐 Public ledger<br><small>Midnight Preview</small></h4>
+    <ul><li><code>regulator</code> key hash</li><li><code>maxExcursionMinutes</code>, <code>maxDefectBps</code>, <code>policyVersion</code></li><li><code>approvedSuppliers: HistoricMerkleTree&lt;10&gt;</code></li><li><code>certificates: Map&lt;batch, Certificate&gt;</code></li><li><code>disclosedReports: Map&lt;batch, QaReport&gt;</code></li></ul>
+    <div class="cap">proof verified on-chain · state changes only</div></div>
+</div>
+<p class="note">Privacy is enforced by the circuit, not by trusting client code: tests replace the honest witnesses with forged ones and the proof still fails.</p><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>4 / 14</span></div></section>
+<section class="slide "><div class="kicker">Engineering</div><h2>The core circuit: membership + policy, with explicit disclosure</h2>
+<div class="codewrap">
+<pre class="code"><span class="c">// Certify a batch: ZK proof of approved-supplier membership + policy compliance.</span>
+<span class="k">export</span> <span class="k">circuit</span> certifyBatch(batchId: Bytes&lt;32&gt;): [] {
+  <span class="k">const</span> id = <span class="f">disclose</span>(batchId);
+  <span class="k">assert</span>(!certificates.<span class="f">member</span>(id), <span class="s">"SourceSeal: batch already certified"</span>);
 
-<section class="slide">
-  <h2>Midnight integration: one Compact contract</h2>
-  <table>
-    <tr><th>Circuit</th><th>Who</th><th>What is proven / disclosed</th></tr>
-    <tr><td><code>approveSupplier</code></td><td>Regulator</td><td>Caller knows regulator secret · discloses only a commitment</td></tr>
-    <tr><td><code>updatePolicy</code></td><td>Regulator</td><td>Versioned public QA policy</td></tr>
-    <tr><td><code>certifyBatch</code></td><td>Supplier</td><td>Merkle membership (HistoricMerkleTree) + private QA ≤ policy · discloses commitment and tag</td></tr>
-    <tr><td><code>discloseBatchReport</code></td><td>Supplier</td><td>Ownership via tag + report opens the commitment · selective disclosure</td></tr>
-    <tr><td><code>recallBatch</code></td><td>Regulator</td><td>Recall without learning the producer</td></tr>
-    <tr><td><code>isCertified</code></td><td>Anyone</td><td>Public status read</td></tr>
-  </table>
-  <p class="muted" style="margin-top:20px">Witnesses supply private data; every ledger write is explicit via <code>disclose()</code> (the dual-ledger model).</p>
-  <div class="foot"><span>SourceSeal</span><span>4</span></div>
-</section>
+  <span class="k">const</span> sk = supplierSecretKey();
+  <span class="k">const</span> cm = supplierCommitment(sk);
+  <span class="k">const</span> path = supplierMembershipPath(cm);
+  <span class="k">assert</span>(path.leaf == cm, <span class="s">"SourceSeal: membership path does not match supplier"</span>);
+  <span class="k">assert</span>(approvedSuppliers.<span class="f">checkRoot</span>(<span class="f">disclose</span>(<span class="f">merkleTreePathRoot</span>&lt;10, Bytes&lt;32&gt;&gt;(path))),
+         <span class="s">"SourceSeal: supplier is not approved"</span>);
 
-<section class="slide">
-  <h2>Privacy guarantees</h2>
-  <div class="cols">
-    <div class="card">
-      <h3 style="color:var(--ok)">Never leaves the supplier</h3>
-      <ul><li>supplier secret key</li><li>which leaf of the tree it is</li><li>excursion minutes and defect rate</li><li>commitment salts</li></ul>
-    </div>
-    <div class="card">
-      <h3 style="color:var(--accent)">Public, by design</h3>
-      <ul><li>that <i>some</i> approved supplier certified batch X</li><li>the policy version it met</li><li>a per-batch owner tag (two batches from the same supplier can't be linked)</li><li>recall status</li></ul>
-    </div>
+  <span class="k">const</span> report = batchQaReport(id);
+  <span class="k">assert</span>(report.excursionMinutes &lt;= maxExcursionMinutes, <span class="s">"SourceSeal: cold-chain excursion exceeds policy"</span>);
+  <span class="k">assert</span>(report.defectBps &lt;= maxDefectBps, <span class="s">"SourceSeal: defect rate exceeds policy"</span>);
+
+  certificates.<span class="f">insert</span>(id, Certificate {
+    qaCommitment: <span class="f">disclose</span>(qaCommitment(report, batchSalt(id))),
+    ownerTag: <span class="f">disclose</span>(ownerTag(sk, id)),
+    policyVersion: policyVersion.<span class="f">read</span>(),
+    status: CertStatus.active
+  });
+  certifiedCount.<span class="f">increment</span>(1);
+}</pre>
+<div class="callouts">
+  <div class="co"><b>① Private → proof</b><br>Secret key, QA report and salt come from <i>witnesses</i>. They never touch the ledger.</div>
+  <div class="co"><b>② Merkle membership</b><br><code>checkRoot</code> against a <code>HistoricMerkleTree</code>, so late approvals never invalidate in-flight proofs.</div>
+  <div class="co"><b>③ Policy in-circuit</b><br>The public policy is read from the ledger; a failing report cannot produce a valid proof.</div>
+  <div class="co"><b>④ Explicit <code>disclose()</code></b><br>Only a hiding commitment and an unlinkable owner tag are written.</div>
+</div>
+</div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>5 / 14</span></div></section>
+<section class="slide "><div class="kicker">Privacy</div><h2>Privacy guarantees, each backed by a test</h2>
+<div class="cols">
+  <div class="card priv"><h3>🔒 Never leaves the owner</h3>
+    <ul><li>supplier &amp; regulator secret keys</li><li><b>which</b> leaf of the tree a supplier is</li><li>raw excursion minutes and defect rate</li><li>commitment salts</li><li>the list of batches a supplier produced</li></ul></div>
+  <div class="card pub"><h3>🌐 Public by design</h3>
+    <ul><li>regulator key <b>hash</b></li><li>Merkle root and leaf count</li><li>QA <b>commitment</b> (hiding)</li><li>per-batch owner tag (<b>unlinkable</b>)</li><li>policy version · status · explicitly disclosed reports</li></ul></div>
+</div>
+<table class="tbl" style="margin-top:26px">
+  <tr><th>Property</th><th>How it's checked</th></tr>
+  <tr><td>Two batches from one supplier can't be linked</td><td>tags differ per batch (<code>H(domain, sk, batchId)</code>)</td></tr>
+  <tr><td>No secrets or raw values on the ledger</td><td>full public-state scan finds no key bytes; <code>disclosedReports</code> empty until disclosure</td></tr>
+  <tr><td>Commitments are hiding</td><td>same report + different salt ⇒ different commitment</td></tr>
+  <tr><td>Disclosure can't lie</td><td>report must open the stored commitment; only the producer's tag matches</td></tr>
+</table><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>6 / 14</span></div></section>
+<section class="slide shotslide"><div class="kicker">User experience</div><h2>Live demo: regulator, supplier and buyer on the compiled contract</h2>
+<img class="shot" src="screenshots/01-roles-and-verify.jpg">
+<p class="cap2"><b>sourceseal-midnight.vercel.app</b> · every button runs a compiled Compact circuit in the browser (WebAssembly). Buyer's check on <code>LOT-NV-0001</code> passes without revealing the supplier or the QA numbers.</p><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>7 / 14</span></div></section>
+<section class="slide shotslide"><div class="kicker">User experience</div><h2>Public ledger vs private state, and policy enforced in the circuit</h2>
+<img class="shot" src="screenshots/02-ledger-private-rejections.jpg">
+<p class="cap2">Left: only a <b>commitment</b> and an <b>unlinkable tag</b> are public. Right: the raw numbers stay in each supplier's private state. Bottom: <b>Andes</b> (95 min excursion) and the <b>unaudited Shadow Pharma</b> are rejected by the circuit.</p><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>8 / 14</span></div></section>
+<section class="slide "><div class="kicker">User experience</div><h2>Selective disclosure and recall</h2>
+<p class="sub tight"><b>Selective disclosure.</b> Only the producing supplier can reveal one batch's QA report, and the circuit proves it opens the commitment stored at certification.</p>
+<div class="crop" style="width:1080px;height:180px"><img src="screenshots/03-selective-disclosure.jpg" style="width:1843px;left:-102px;top:-278px"></div>
+<div class="cols tightcols">
+  <div><div class="crop" style="width:484px;height:275px"><img src="screenshots/04-recall-verify-fails.jpg" style="width:1690px;left:-1097px;top:-110px"></div></div>
+  <div><p class="sub tight"><b>Recall.</b> The regulator recalls a batch without learning who produced it. The buyer's check now fails: <i>"Not certified (unknown or recalled batch)"</i>.</p>
+  <p class="sub tight">Different supplier, or a rewritten report ⇒ <b>rejected</b> (tested).</p></div>
+</div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>9 / 14</span></div></section>
+<section class="slide "><div class="kicker">Engineering · on-chain evidence</div><h2>Deployed and exercised on Midnight Preview</h2>
+<div class="evid"><div><div class="lbl">Contract address</div><code class="addr">4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02</code></div>
+<div><div class="lbl">Network</div>Midnight Preview<br><small>Ledger 9 · proof server 9.0.2 (local)</small></div></div>
+<table class="tbl tx-tbl"><tr><th>Circuit</th><th>Batch</th><th>Made public</th><th>Block</th><th>Transaction hash</th></tr><tr><td><code>deploy</code></td><td>constructor(30, 50)</td><td>policy + regulator key hash</td><td>337509</td><td><code class="tx">004da130b11a5d22f4b605469aa9a27777c988208d9259323636c04d4020daa5e1</code></td></tr><tr><td><code>approveSupplier</code></td><td></td><td>opaque supplier commitment only</td><td>337730</td><td><code class="tx">00d2aacc4ccd379fbaf114d0135b85746da36123edcae0cb52980f7573546ce8a4</code></td></tr><tr><td><code>certifyBatch</code></td><td>LOT-PREVIEW-0001</td><td>QA commitment + owner tag</td><td>337735</td><td><code class="tx">00f989c2185b7e44abc5064c43a829621c2b1a3b58976612a4e902aa7729cf7f37</code></td></tr><tr><td><code>discloseBatchReport</code></td><td>LOT-PREVIEW-0001</td><td>12 min / 20 bps (this ONE batch)</td><td>337739</td><td><code class="tx">00b647edfeabd9919fecb772ed6852a5396de22b0d115e3e2bc3be97235ba4d7aa</code></td></tr><tr><td><code>certifyBatch</code></td><td>LOT-PREVIEW-0002</td><td>QA commitment + owner tag</td><td>337744</td><td><code class="tx">001c51e7377dc887088ef431002c2cad9cefcb8df8f9a3586334f48648ba51926f</code></td></tr><tr><td><code>recallBatch</code></td><td>LOT-PREVIEW-0002</td><td>status → recalled</td><td>337749</td><td><code class="tx">006779bcfbee6a7aab91e4922d49897eafdbbcd624391d833ea439104cf852535b</code></td></tr></table>
+<div class="verify"><b>Verify it yourself (no wallet needed):</b> <code>cd contract &amp;&amp; npm run verify:preview</code> reads the live state from Midnight's public indexer:
+<pre class="term">certified batches  : 2
+LOT-PREVIEW-0001   status=active    policy=v1 qaCommitment=fae2b0e20112966f…
+LOT-PREVIEW-0002   status=recalled  policy=v1 qaCommitment=ef34455fcaf3e9e7…
+selectively disclosed: LOT-PREVIEW-0001  excursion=12 min, defects=20 bps</pre></div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>10 / 14</span></div></section>
+<section class="slide "><div class="kicker">Quality assurance</div><h2>Quality assurance: 19 tests against the compiled circuits</h2>
+<div class="cols qa">
+  <div>
+    <ul class="big small">
+      <li>Tests execute the <b>compiled</b> contract via <code>@midnight-ntwrk/compact-runtime</code> in a multi-actor simulator (private state per actor, one public ledger)</li>
+      <li><b>Malicious clients:</b> forged Merkle path, stolen path, lying QA witness: all rejected <b>by the circuit</b></li>
+      <li>Full <b>public-state scan</b> for leaked secrets</li>
+      <li>Strict TypeScript typecheck · <b>CI</b> compiles with compactc 0.36.1, typechecks and tests on every push</li>
+      <li>Live on-chain lifecycle script is <b>idempotent</b> and reproducible</li>
+    </ul>
+    <div class="result">Test Files 1 passed · <b>Tests 19 passed (19)</b></div>
   </div>
-  <p style="margin-top:24px">Each guarantee is checked by a test, for example <i>"two batches by the same supplier have unlinkable tags"</i> and <i>"ledger never contains raw QA values before disclosure"</i>.</p>
-  <div class="foot"><span>SourceSeal</span><span>5</span></div>
-</section>
-
-<section class="slide">
-  <h2>Engineering &amp; QA</h2>
-  <div class="cols">
-    <div>
-      <ul>
-        <li>Compact contract compiled with the official <code>compact</code> toolchain (ZK circuits + keys)</li>
-        <li>TypeScript witnesses and a contract simulator built on <code>@midnight-ntwrk/compact-runtime</code></li>
-        <li>Web demo runs the <b>compiled</b> contract, not a mock</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Test suite (Vitest)</h3>
-      <ul>
-        <li>happy path: approve, certify, verify</li>
-        <li>non-approved supplier is rejected</li>
-        <li>QA over policy is rejected, then passes after policy change</li>
-        <li>double certification / non-regulator calls are rejected</li>
-        <li>selective disclosure only by the producer</li>
-        <li>recall flow, unlinkability, ledger privacy scan</li>
-      </ul>
-    </div>
+  <div class="termbox"><div class="tg">deployment &amp; policy</div><div class="tt"><span class="ok">✓</span> stores the regulator public key and the initial policy</div><div class="tt"><span class="ok">✓</span> only the regulator can approve suppliers or change policy</div><div class="tg">batch certification</div><div class="tt"><span class="ok">✓</span> approved supplier with compliant QA certifies a batch</div><div class="tt"><span class="ok">✓</span> unapproved supplier is rejected even with perfect QA</div><div class="tt"><span class="ok">✓</span> rejects a cold-chain excursion over the limit</div><div class="tt"><span class="ok">✓</span> rejects a defect rate over the limit</div><div class="tt"><span class="ok">✓</span> a batch that failed passes after the regulator relaxes the policy (version recorded)</div><div class="tt"><span class="ok">✓</span> a batch id cannot be certified twice (by anyone)</div><div class="tt"><span class="ok">✓</span> a supplier approved later can still prove membership (historic roots)</div><div class="tg">privacy properties</div><div class="tt"><span class="ok">✓</span> owner tags of two batches from the same supplier are unlinkable</div><div class="tt"><span class="ok">✓</span> the public ledger never contains the supplier key, its commitment-free identity, or raw QA v</div><div class="tt"><span class="ok">✓</span> the commitment is hiding: same report + different salt gives a different commitment</div><div class="tg">selective disclosure &amp; recall</div><div class="tt"><span class="ok">✓</span> the producing supplier can disclose the QA report of one batch</div><div class="tt"><span class="ok">✓</span> another supplier cannot disclose (or fake) someone else's batch report</div><div class="tt"><span class="ok">✓</span> the producer cannot disclose a different report than the one committed</div><div class="tt"><span class="ok">✓</span> the regulator can recall a batch without knowing who made it; only the regulator can</div><div class="tg">malicious clients (forged witnesses)</div><div class="tt"><span class="ok">✓</span> a forged Merkle path for an unapproved supplier is rejected by the circuit itself</div><div class="tt"><span class="ok">✓</span> a path whose leaf is not the caller's commitment is rejected</div><div class="tt"><span class="ok">✓</span> a lying QA witness cannot bypass the policy check (values are constrained in-circuit)</div></div>
+</div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>11 / 14</span></div></section>
+<section class="slide "><div class="kicker">Product & business</div><h2>Product, market and path to adoption</h2>
+<div class="cols">
+  <div>
+    <h3 class="h3">Who uses it</h3>
+    <ul class="small2"><li><b>Issuers:</b> certification bodies / regulators (approve suppliers, set policy, recall)</li>
+    <li><b>Provers:</b> manufacturers and cold-chain operators</li>
+    <li><b>Verifiers:</b> distributors, hospitals, retailers, customs</li></ul>
+    <h3 class="h3">Why now</h3>
+    <ul class="small2"><li>Batch-level traceability rules (e.g. US DSCSA, EU FMD) push for interoperable verification</li>
+    <li>Shared ledgers stall over supplier confidentiality: the gap Midnight's selective disclosure fills</li></ul>
+    <h3 class="h3">Business model</h3>
+    <ul class="small2"><li>Issuers pay per certificate · verification is free for buyers</li><li>Pilot: 1 certification body + 3 to 5 cold-chain suppliers</li></ul>
   </div>
-  <div class="foot"><span>SourceSeal</span><span>6</span></div>
-</section>
-
-<section class="slide">
-  <h2>Market &amp; adoption path</h2>
-  <div class="cols">
-    <div>
-      <p><b>Who pays:</b> certification bodies, contract manufacturers and pharma distributors that already run GDP/GMP audits.</p>
-      <p><b>Why now:</b> serialization and traceability rules (e.g. the US DSCSA, EU FMD) demand interoperable batch-level verification. Shared ledgers stall because participants won't expose suppliers.</p>
-    </div>
-    <div class="card">
-      <h3>Go-to-market</h3>
-      <ol>
-        <li>Pilot with one certification body + 3 to 5 suppliers (cold-chain logistics)</li>
-        <li>Plug in IoT data-logger exports as the QA witness source</li>
-        <li>Per-certificate fee for issuers; free verification for buyers</li>
-      </ol>
-    </div>
+  <div>
+    <table class="tbl cmp"><tr><th></th><th>PDF / email</th><th>Public ledger</th><th class="hl">SourceSeal</th></tr>
+    <tr><td>Hides supplier identity</td><td>✗</td><td>✗</td><td class="hl">✓</td></tr>
+    <tr><td>Hides raw QA data</td><td>✗</td><td>✗</td><td class="hl">✓</td></tr>
+    <tr><td>Anyone can verify</td><td>✗</td><td>✓</td><td class="hl">✓</td></tr>
+    <tr><td>Tamper-evident recall</td><td>✗</td><td>✓</td><td class="hl">✓</td></tr>
+    <tr><td>Policy enforced by cryptography</td><td>✗</td><td>✗</td><td class="hl">✓</td></tr>
+    <tr><td>Selective disclosure on demand</td><td>✗</td><td>✗</td><td class="hl">✓</td></tr></table>
   </div>
-  <div class="foot"><span>SourceSeal</span><span>7</span></div>
-</section>
-
-<section class="slide">
-  <h2>Status &amp; roadmap</h2>
-  <table>
-    <tr><th>Done in Wave 3</th><th>Next</th></tr>
-    <tr><td>Compact contract with membership + policy proofs</td><td>Preprod deployment with Lace wallet + proof server</td></tr>
-    <tr><td>Selective disclosure and recall</td><td>Signed IoT data-logger attestations as witness input</td></tr>
-    <tr><td>Simulator + test suite</td><td>Multi-regulator / per-region policies</td></tr>
-    <tr><td>Web demo with three roles on the compiled contract</td><td>Pilot with a cold-chain logistics partner</td></tr>
-  </table>
-  <p class="muted" style="margin-top:28px">Honest scope: the demo runs the compiled contract locally in Midnight's runtime. On-chain deployment is the next milestone.</p>
-  <div class="foot"><span>SourceSeal</span><span>8</span></div>
-</section>
-
-</body>
-</html>
+</div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>12 / 14</span></div></section>
+<section class="slide "><div class="kicker">Progress & roadmap</div><h2>Wave 3 progress, honest limitations and roadmap</h2>
+<div class="cols">
+  <div class="card"><h3>Built in Wave 3 (new project)</h3>
+    <ul class="small2"><li>Compact contract: 6 proof circuits (compactc 0.36.1)</li><li>TypeScript witnesses + multi-actor simulator</li><li>19 tests, typecheck, CI</li><li>Three-role web demo on Vercel</li><li><b>Deployed to Midnight Preview</b> + live 6-tx lifecycle + indexer verify script</li><li>README, deck, video, Apache-2.0</li></ul></div>
+  <div class="card"><h3>Roadmap</h3>
+    <ul class="small2"><li><b>Signed data-logger attestations</b>: the device key signs readings, the circuit verifies the signature</li><li>Supplier <b>revocation</b> (epoch roots)</li><li>Multi-regulator, per-region policies</li><li>Lace wallet connector in the UI</li><li>Pilot with a cold-chain certification body</li></ul></div>
+</div>
+<div class="card warn" style="margin-top:22px"><h3>Known limitations (we state them up front)</h3>
+  <ul class="small2"><li>QA values are self-reported until attestations ship: the proof guarantees <i>policy compliance of the committed data</i>, not sensor honesty</li>
+  <li>The approved-supplier tree is append-only; the browser demo runs the compiled contract locally, while the Preview lifecycle is run by script</li>
+  <li>Single-regulator trust model in this version</li></ul></div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>13 / 14</span></div></section>
+<section class="slide "><div class="kicker">Thank you</div><h2>Try it, and check our work</h2>
+<div class="cols">
+  <div class="card"><h3>Links</h3>
+    <p><b>Live demo</b><br><code>sourceseal-midnight.vercel.app</code></p>
+    <p><b>Source (Apache-2.0)</b><br><code>github.com/robin11110000/sourceseal-midnight</code></p>
+    <p><b>Contract on Midnight Preview</b><br><code class="addr2">4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02</code></p></div>
+  <div class="card"><h3>60-second judge path</h3>
+<pre class="term">npm --prefix contract install
+npm run compile      # compactc 0.36.1 → 6 ZK circuits
+npm test             # 19 tests, ~3 s
+npm run install:web && npm run demo
+cd contract && npm run verify:preview   # live on-chain state</pre>
+    <p class="muted">Compiled output is committed, so tests and demo run without the Compact toolchain.</p></div>
+</div>
+<div class="banner">SourceSeal: <b>prove the facts, keep the data.</b> &nbsp;#midnightntwrk</div><div class="foot"><span>SourceSeal · Midnight Buildathon Wave 3</span><span>14 / 14</span></div></section>
+</body></html>

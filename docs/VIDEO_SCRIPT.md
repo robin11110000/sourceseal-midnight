@@ -24,4 +24,4 @@ As Nordic, click **Selectively disclose** for LOT-NV-0001: "for an investigation
 Regulator recalls LOT-NV-0001, then the buyer verifies again ⛔: "the regulator recalls a batch without learning who made it."
 
 **2:40–3:00 · Wrap-up (deck slide 8)**
-"Built in Wave 3: the contract, the simulator, 19 tests, and this three-role demo. Next: a Preprod deployment, signed IoT data-logger attestations, and a pilot with a cold-chain certification body."
+"Built in Wave 3: the contract, the simulator, 19 tests, and this three-role demo. It's also deployed on Midnight Preview with a real six-transaction lifecycle. Next: signed IoT data-logger attestations, and a pilot with a cold-chain certification body."

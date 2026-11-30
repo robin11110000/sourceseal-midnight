@@ -4,7 +4,10 @@
   "scripts": {
     "compact": "compact compile src/sourceseal.compact src/managed/sourceseal",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:preview": "node deploy/verify-preview.ts",
+    "deploy:preview": "node deploy/deploy-preview.ts",
+    "wallet:preview": "node deploy/wallet-info.ts"
   },
   "license": "Apache-2.0",
   "description": "SourceSeal Compact contract, witnesses, simulator and tests",

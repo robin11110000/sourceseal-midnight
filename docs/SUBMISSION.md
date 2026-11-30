@@ -20,6 +20,7 @@ Pharma, vaccine and food buyers must verify that every batch comes from an audit
 - 19 passing Vitest tests: happy path, policy enforcement, double certification, historic roots, unlinkability, a full public-state privacy scan, selective disclosure, recall, and malicious-client tests with forged Merkle paths and lying witnesses that are rejected by the circuit constraints.
 - A three-role web demo (regulator, supplier, buyer) running the compiled contract, showing the public ledger and private state side by side.
 - CI: installs Compact, compiles, typechecks, and runs the tests.
-- Honest scope: not yet deployed to Preprod. That's the next milestone, along with signed IoT data-logger attestations and a pilot with a cold-chain certification body.
+- **Deployed to Midnight Preview** (contract `4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02`) with a real on-chain lifecycle: deploy, approveSupplier, certifyBatch, discloseBatchReport, certifyBatch, recallBatch (tx hashes in `deployments/preview.json`; verify with `npm run verify:preview`).
+- Honest scope: self-reported QA values until signed IoT data-logger attestations ship; the browser demo runs the compiled contract locally. Next: attestations, a Lace connector, and a pilot with a cold-chain certification body.
 
 **Links:** Live demo: https://sourceseal-midnight.vercel.app · GitHub repo: https://github.com/robin11110000/sourceseal-midnight · Deck: `docs/SourceSeal-deck.pdf` · Demo video: (YouTube link)

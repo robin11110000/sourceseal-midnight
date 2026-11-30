@@ -1,0 +1,74 @@
+{
+  "network": "preview",
+  "steps": [
+    {
+      "circuit": "approveSupplier",
+      "txId": "00d2aacc4ccd379fbaf114d0135b85746da36123edcae0cb52980f7573546ce8a4",
+      "blockHeight": "337730",
+      "note": "opaque supplier commitment only"
+    },
+    {
+      "circuit": "certifyBatch",
+      "txId": "00f989c2185b7e44abc5064c43a829621c2b1a3b58976612a4e902aa7729cf7f37",
+      "blockHeight": "337735",
+      "note": "LOT-PREVIEW-0001"
+    },
+    {
+      "circuit": "discloseBatchReport",
+      "txId": "00b647edfeabd9919fecb772ed6852a5396de22b0d115e3e2bc3be97235ba4d7aa",
+      "blockHeight": "337739",
+      "note": "LOT-PREVIEW-0001"
+    },
+    {
+      "circuit": "certifyBatch",
+      "txId": "001c51e7377dc887088ef431002c2cad9cefcb8df8f9a3586334f48648ba51926f",
+      "blockHeight": "337744",
+      "note": "LOT-PREVIEW-0002"
+    },
+    {
+      "circuit": "recallBatch",
+      "txId": "006779bcfbee6a7aab91e4922d49897eafdbbcd624391d833ea439104cf852535b",
+      "blockHeight": "337749",
+      "note": "LOT-PREVIEW-0002"
+    }
+  ],
+  "proofServer": "http://127.0.0.1:6300",
+  "wallet": "mn_addr_preview1qw3h449u6rvjywffdy97msc546jd9xdamf9dnftdwqkzzga4cx6sw0axah",
+  "contractAddress": "4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02",
+  "deployTxId": "004da130b11a5d22f4b605469aa9a27777c988208d9259323636c04d4020daa5e1",
+  "deployBlockHeight": "337509",
+  "deployedAt": "2026-11-30T13:01:22.051Z",
+  "finalLedger": {
+    "regulatorKeyHash": "0348a82b28f51c2e8e5efaaafd987c919e02a6782cc32b48e75ac00d585a49b7",
+    "policy": {
+      "maxExcursionMinutes": "30",
+      "maxDefectBps": "50",
+      "version": "1"
+    },
+    "supplierCount": "1",
+    "certifiedCount": "2",
+    "certificates": [
+      {
+        "batch": "LOT-PREVIEW-0001",
+        "qaCommitment": "fae2b0e20112966fe095d8bd2807e71e97c341e277e1c61a47bdb68e27f71208",
+        "ownerTag": "67a2eda37bee0b015caa8736fd8b8a2eb7aaf6a5717a9c424172e41e081b24a2",
+        "policyVersion": "1",
+        "status": "active"
+      },
+      {
+        "batch": "LOT-PREVIEW-0002",
+        "qaCommitment": "ef34455fcaf3e9e7759b0a0c8336db85c9794b1c33dc340b374f283ee336f739",
+        "ownerTag": "44bce6f1600cf4a3c147a17ce995e6cdc6c2523dec0409b647bdfced687c7a5e",
+        "policyVersion": "1",
+        "status": "recalled"
+      }
+    ],
+    "disclosedReports": [
+      {
+        "batch": "LOT-PREVIEW-0001",
+        "excursionMinutes": "12",
+        "defectBps": "20"
+      }
+    ]
+  }
+}

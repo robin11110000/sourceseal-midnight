@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { CompiledContract } from '@midnight-ntwrk/compact-js';
+import { ContractState } from '@midnight-ntwrk/compact-runtime';
 import { deployContract, findDeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
 import { Contract, ledger, pureCircuits } from '../src/managed/sourceseal/contract/index.js';
 import { witnesses, toHex, type SourceSealPrivateState } from '../src/witnesses.ts';
@@ -109,9 +110,9 @@ try {
   } as any);
 
   const readLedger = async () => {
-    const st = await (regProviders.publicDataProvider as any).queryContractState(address);
-    if (!st) throw new Error('contract state not found on indexer');
-    return ledger(st.data);
+    const read = await (regProviders.publicDataProvider as any).queryContractState(address);
+    if (!read) throw new Error('contract state not found on indexer');
+    return ledger(read.contractState.deserialize({ v9: ContractState }).data);
   };
   const record = (circuit: string, tx: any, note?: string) => {
     rec.steps.push({ circuit, txId: tx?.public?.txId, blockHeight: String(tx?.public?.blockHeight ?? ''), note });

@@ -127,13 +127,14 @@ Try: approve *Nordic Vaccines AB* → record QA (12 min / 20 bps) → **Certify*
 ## Honest status and known limitations
 
 - ✅ The Compact contract compiles (6 proof circuits, prover/verifier keys generated). It is tested against the compiled output, and the demo runs the compiled contract.
-- ⚠️ **Not yet deployed to Preprod/Preview.** The demo runs the contract locally through `compact-runtime` (the same circuit logic and ledger state transitions, without submitting proofs to a node). Deployment with a Lace wallet and proof server is the first item on the roadmap.
+- ✅ **Deployed and exercised on Midnight Preview** (Preprod's public endpoints were decommissioned). Contract `4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02`; full lifecycle (deploy, approve, certify, disclose, certify, recall) with real ZK proofs from a local proof server. Tx hashes and blocks are in `deployments/preview.json`. Check live state with `cd contract && npm run verify:preview` (no wallet needed).
+- The browser demo runs the same compiled contract locally through `compact-runtime`; the Preview lifecycle is driven by `npm run deploy:preview`. A Lace wallet connector in the UI is on the roadmap.
 - ⚠️ QA values are self-reported by the supplier, so the proof guarantees *policy compliance of the committed data*, not sensor honesty. The roadmap adds **signed data-logger attestations** (the device key signs readings and the circuit verifies the signature).
 - ⚠️ Removing a supplier from the tree is not supported (append-only `HistoricMerkleTree`). Revocation will use a nullifier/epoch scheme.
 
 ## Roadmap
 
-1. Preprod deployment, a Lace wallet connector in the UI, and a proof-server flow with tx evidence in `deployments/`.
+1. A Lace wallet connector in the UI so the web demo can submit to Preview directly.
 2. IoT data-logger signature verification inside `certifyBatch`.
 3. Supplier revocation (epoch roots) and multi-regulator, per-region policies.
 4. Pilot: one certification body plus 3–5 cold-chain suppliers. Per-certificate fee for issuers; verification is free for buyers.
