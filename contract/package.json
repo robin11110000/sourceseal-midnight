@@ -1,0 +1,21 @@
+{
+  "name": "@sourceseal/contract",
+  "version": "0.3.0",
+  "scripts": {
+    "compact": "compact compile src/sourceseal.compact src/managed/sourceseal",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "Apache-2.0",
+  "description": "SourceSeal Compact contract, witnesses, simulator and tests",
+  "dependencies": {
+    "@midnight-ntwrk/compact-runtime": "^0.21.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.7",
+    "typescript": "^7.0.2",
+    "@types/node": "^26.6.11"
+  },
+  "type": "module",
+  "private": true
+}

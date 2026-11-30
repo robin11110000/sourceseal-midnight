@@ -1,0 +1,6 @@
+node_modules/
+# Prover/verifier keys are large (~65 MB); regenerate with `npm run compile`.
+contract/src/managed/*/keys/
+*.log
+.DS_Store
+web/dist/

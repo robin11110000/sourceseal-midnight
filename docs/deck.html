@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SourceSeal — Pitch Deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --ink:#0f1729; --muted:#5b6478; --accent:#4f46e5; --bg:#ffffff; --soft:#eef0fb; --ok:#0f8a5f; --bad:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; color:var(--ink); background:#ddd; }
+  .slide { width:1280px; height:720px; background:var(--bg); padding:64px 80px; position:relative; page-break-after:always; overflow:hidden; margin:0 auto 24px; }
+  @media print { body{background:none} .slide{margin:0} }
+  h1 { font-size:64px; margin:0 0 12px; letter-spacing:-1px; }
+  h2 { font-size:40px; margin:0 0 28px; letter-spacing:-0.5px; }
+  p, li { font-size:24px; line-height:1.45; color:var(--ink); }
+  .muted { color:var(--muted); }
+  .tag { display:inline-block; background:var(--soft); color:var(--accent); font-weight:600; padding:6px 14px; border-radius:999px; font-size:18px; margin-right:8px; }
+  .foot { position:absolute; bottom:28px; left:80px; right:80px; display:flex; justify-content:space-between; color:var(--muted); font-size:16px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:40px; }
+  .card { background:var(--soft); border-radius:16px; padding:24px 28px; }
+  .card h3 { margin:0 0 10px; font-size:24px; }
+  .card p, .card li { font-size:20px; margin:4px 0; }
+  table { border-collapse:collapse; width:100%; font-size:20px; }
+  td, th { padding:10px 12px; border-bottom:1px solid #d9dcea; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  code { font-family: Consolas, monospace; background:var(--soft); padding:2px 6px; border-radius:6px; font-size:0.9em; }
+  .flow { display:flex; gap:16px; align-items:stretch; margin-top:12px; }
+  .flow .card { flex:1; }
+  .arrow { align-self:center; font-size:36px; color:var(--accent); }
+  .big { font-size:30px; }
+  .accent { color:var(--accent); }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <div style="margin-top:120px">
+    <span class="tag">Midnight</span><span class="tag">Compact</span><span class="tag">Supply chain</span>
+    <h1 style="margin-top:28px">SourceSeal</h1>
+    <p class="big muted">Prove a batch is safe and came from a certified supplier,<br>without exposing who made it or the raw QA data.</p>
+  </div>
+  <div class="foot"><span>Build Privacy-First Apps on Midnight · Wave 3</span><span>Apache-2.0</span></div>
+</section>
+
+<section class="slide">
+  <h2>The problem: supply-chain trust forces data leaks</h2>
+  <div class="cols">
+    <div>
+      <p>Pharma, vaccine and food buyers must verify that every batch:</p>
+      <ul>
+        <li>comes from an <b>audited, approved</b> manufacturer</li>
+        <li>stayed inside its <b>cold-chain</b> range</li>
+        <li>passed <b>QA defect</b> thresholds</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Today, proving that means sharing</h3>
+      <ul>
+        <li>supplier identities, so competitors learn the sourcing strategy</li>
+        <li>raw sensor logs and defect data, which are commercially sensitive</li>
+        <li>PDF certificates that are easy to forge and impossible to recall cleanly</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:28px">So companies choose between <b>transparency</b> and <b>confidentiality</b>. Midnight removes that trade-off.</p>
+  <div class="foot"><span>SourceSeal</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <h2>The solution: zero-knowledge batch certificates</h2>
+  <div class="flow">
+    <div class="card"><h3>1 · Regulator approves</h3><p>Adds an <b>opaque commitment</b> of the supplier key to an on-chain Merkle tree. No names on-chain.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>2 · Supplier certifies</h3><p>A ZK proof shows: <i>I am in the tree</i> + <i>my QA report meets the policy</i>. Identity and numbers stay private.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>3 · Anyone verifies</h3><p>Buyers and customs call <code>isCertified(batch)</code>. Recalls and selective disclosure are on demand.</p></div>
+  </div>
+  <p style="margin-top:36px">Public ledger: <b>policy, tree root, certificate (commitment + unlinkable tag + status)</b><br>
+     Private state: <b>supplier secret key, raw QA reports, commitment salts</b></p>
+  <div class="foot"><span>SourceSeal</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <h2>Midnight integration: one Compact contract</h2>
+  <table>
+    <tr><th>Circuit</th><th>Who</th><th>What is proven / disclosed</th></tr>
+    <tr><td><code>approveSupplier</code></td><td>Regulator</td><td>Caller knows regulator secret · discloses only a commitment</td></tr>
+    <tr><td><code>updatePolicy</code></td><td>Regulator</td><td>Versioned public QA policy</td></tr>
+    <tr><td><code>certifyBatch</code></td><td>Supplier</td><td>Merkle membership (HistoricMerkleTree) + private QA ≤ policy · discloses commitment and tag</td></tr>
+    <tr><td><code>discloseBatchReport</code></td><td>Supplier</td><td>Ownership via tag + report opens the commitment · selective disclosure</td></tr>
+    <tr><td><code>recallBatch</code></td><td>Regulator</td><td>Recall without learning the producer</td></tr>
+    <tr><td><code>isCertified</code></td><td>Anyone</td><td>Public status read</td></tr>
+  </table>
+  <p class="muted" style="margin-top:20px">Witnesses supply private data; every ledger write is explicit via <code>disclose()</code> (the dual-ledger model).</p>
+  <div class="foot"><span>SourceSeal</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <h2>Privacy guarantees</h2>
+  <div class="cols">
+    <div class="card">
+      <h3 style="color:var(--ok)">Never leaves the supplier</h3>
+      <ul><li>supplier secret key</li><li>which leaf of the tree it is</li><li>excursion minutes and defect rate</li><li>commitment salts</li></ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--accent)">Public, by design</h3>
+      <ul><li>that <i>some</i> approved supplier certified batch X</li><li>the policy version it met</li><li>a per-batch owner tag (two batches from the same supplier can't be linked)</li><li>recall status</li></ul>
+    </div>
+  </div>
+  <p style="margin-top:24px">Each guarantee is checked by a test, for example <i>"two batches by the same supplier have unlinkable tags"</i> and <i>"ledger never contains raw QA values before disclosure"</i>.</p>
+  <div class="foot"><span>SourceSeal</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <h2>Engineering &amp; QA</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Compact contract compiled with the official <code>compact</code> toolchain (ZK circuits + keys)</li>
+        <li>TypeScript witnesses and a contract simulator built on <code>@midnight-ntwrk/compact-runtime</code></li>
+        <li>Web demo runs the <b>compiled</b> contract, not a mock</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Test suite (Vitest)</h3>
+      <ul>
+        <li>happy path: approve, certify, verify</li>
+        <li>non-approved supplier is rejected</li>
+        <li>QA over policy is rejected, then passes after policy change</li>
+        <li>double certification / non-regulator calls are rejected</li>
+        <li>selective disclosure only by the producer</li>
+        <li>recall flow, unlinkability, ledger privacy scan</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>SourceSeal</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <h2>Market &amp; adoption path</h2>
+  <div class="cols">
+    <div>
+      <p><b>Who pays:</b> certification bodies, contract manufacturers and pharma distributors that already run GDP/GMP audits.</p>
+      <p><b>Why now:</b> serialization and traceability rules (e.g. the US DSCSA, EU FMD) demand interoperable batch-level verification. Shared ledgers stall because participants won't expose suppliers.</p>
+    </div>
+    <div class="card">
+      <h3>Go-to-market</h3>
+      <ol>
+        <li>Pilot with one certification body + 3 to 5 suppliers (cold-chain logistics)</li>
+        <li>Plug in IoT data-logger exports as the QA witness source</li>
+        <li>Per-certificate fee for issuers; free verification for buyers</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>SourceSeal</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <h2>Status &amp; roadmap</h2>
+  <table>
+    <tr><th>Done in Wave 3</th><th>Next</th></tr>
+    <tr><td>Compact contract with membership + policy proofs</td><td>Preprod deployment with Lace wallet + proof server</td></tr>
+    <tr><td>Selective disclosure and recall</td><td>Signed IoT data-logger attestations as witness input</td></tr>
+    <tr><td>Simulator + test suite</td><td>Multi-regulator / per-region policies</td></tr>
+    <tr><td>Web demo with three roles on the compiled contract</td><td>Pilot with a cold-chain logistics partner</td></tr>
+  </table>
+  <p class="muted" style="margin-top:28px">Honest scope: the demo runs the compiled contract locally in Midnight's runtime. On-chain deployment is the next milestone.</p>
+  <div class="foot"><span>SourceSeal</span><span>8</span></div>
+</section>
+
+</body>
+</html>

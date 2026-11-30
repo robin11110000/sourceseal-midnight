@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// SourceSeal — private supply-chain certification on Midnight.
+//
+// A regulator / certification body approves suppliers by adding an opaque
+// commitment of each supplier's secret key to a Merkle tree. A supplier can
+// then certify a production batch by proving, in zero knowledge, that:
+//   1. it is one of the approved suppliers (Merkle membership, identity hidden),
+//   2. the batch's private QA report satisfies the current public policy
+//      (cold-chain excursion minutes and defect rate below limits),
+// without revealing WHICH supplier made the batch or the raw QA numbers.
+//
+// Public ledger  : policy, approved-supplier tree root, batch certificates
+//                  (QA commitment + unlinkable owner tag + status).
+// Private state  : supplier secret key, raw QA reports, commitment salts.
+
+pragma language_version >= 0.16;
+
+import CompactStandardLibrary;
+
+// ---------------------------------------------------------------- types
+
+export enum CertStatus { active, recalled }
+
+export struct QaReport {
+  excursionMinutes: Uint<16>,   // minutes the batch spent outside its cold-chain range
+  defectBps: Uint<16>,          // defect rate in basis points (1 bps = 0.01%)
+}
+
+export struct Certificate {
+  qaCommitment: Bytes<32>,      // hiding commitment to the QA report
+  ownerTag: Bytes<32>,          // per-batch tag: unlinkable across batches
+  policyVersion: Uint<64>,      // policy the batch was checked against
+  status: CertStatus,
+}
+
+// ---------------------------------------------------------------- public ledger
+
+export ledger regulator: Bytes<32>;
+export ledger maxExcursionMinutes: Uint<16>;
+export ledger maxDefectBps: Uint<16>;
+export ledger policyVersion: Counter;
+export ledger approvedSuppliers: HistoricMerkleTree<10, Bytes<32>>;
+export ledger supplierCount: Counter;
+export ledger certificates: Map<Bytes<32>, Certificate>;
+export ledger certifiedCount: Counter;
+export ledger disclosedReports: Map<Bytes<32>, QaReport>;
+
+// ---------------------------------------------------------------- witnesses (private state)
+
+witness regulatorSecretKey(): Bytes<32>;
+witness supplierSecretKey(): Bytes<32>;
+witness supplierMembershipPath(commitment: Bytes<32>): MerkleTreePath<10, Bytes<32>>;
+witness batchQaReport(batchId: Bytes<32>): QaReport;
+witness batchSalt(batchId: Bytes<32>): Bytes<32>;
+
+// ---------------------------------------------------------------- constructor
+
+constructor(maxExcursion: Uint<16>, maxDefect: Uint<16>) {
+  regulator = disclose(regulatorPublicKey(regulatorSecretKey()));
+  maxExcursionMinutes = disclose(maxExcursion);
+  maxDefectBps = disclose(maxDefect);
+  policyVersion.increment(1);
+}
+
+// ---------------------------------------------------------------- pure helpers
+
+export pure circuit regulatorPublicKey(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "sourceseal:regulator:pk"), sk]);
+}
+
+export pure circuit supplierCommitment(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "sourceseal:supplier:cm"), sk]);
+}
+
+export pure circuit ownerTag(sk: Bytes<32>, batchId: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "sourceseal:owner:tag"), sk, batchId]);
+}
+
+export pure circuit qaCommitment(report: QaReport, salt: Bytes<32>): Bytes<32> {
+  return persistentCommit<QaReport>(report, salt);
+}
+
+circuit assertRegulator(): [] {
+  assert(regulator == regulatorPublicKey(regulatorSecretKey()), "SourceSeal: caller is not the regulator");
+}
+
+// ---------------------------------------------------------------- regulator circuits
+
+// Approve a supplier. The regulator only ever sees the supplier's commitment,
+// which is delivered off-chain after KYC/audit; the tree stores no identity.
+export circuit approveSupplier(commitment: Bytes<32>): [] {
+  assertRegulator();
+  approvedSuppliers.insert(disclose(commitment));
+  supplierCount.increment(1);
+}
+
+// Tighten or relax the public QA policy. New certificates record the version.
+export circuit updatePolicy(maxExcursion: Uint<16>, maxDefect: Uint<16>): [] {
+  assertRegulator();
+  maxExcursionMinutes = disclose(maxExcursion);
+  maxDefectBps = disclose(maxDefect);
+  policyVersion.increment(1);
+}
+
+// Product recall: the regulator can mark a certificate as recalled without
+// learning who produced it.
+export circuit recallBatch(batchId: Bytes<32>): [] {
+  assertRegulator();
+  const id = disclose(batchId);
+  assert(certificates.member(id), "SourceSeal: unknown batch");
+  const cert = certificates.lookup(id);
+  certificates.insert(id, Certificate {
+    qaCommitment: cert.qaCommitment,
+    ownerTag: cert.ownerTag,
+    policyVersion: cert.policyVersion,
+    status: CertStatus.recalled
+  });
+}
+
+// ---------------------------------------------------------------- supplier circuits
+
+// Certify a batch: ZK proof of approved-supplier membership + policy compliance.
+export circuit certifyBatch(batchId: Bytes<32>): [] {
+  const id = disclose(batchId);
+  assert(!certificates.member(id), "SourceSeal: batch already certified");
+
+  const sk = supplierSecretKey();
+  const cm = supplierCommitment(sk);
+  const path = supplierMembershipPath(cm);
+  assert(path.leaf == cm, "SourceSeal: membership path does not match supplier");
+  assert(approvedSuppliers.checkRoot(disclose(merkleTreePathRoot<10, Bytes<32>>(path))),
+         "SourceSeal: supplier is not approved");
+
+  const report = batchQaReport(id);
+  assert(report.excursionMinutes <= maxExcursionMinutes, "SourceSeal: cold-chain excursion exceeds policy");
+  assert(report.defectBps <= maxDefectBps, "SourceSeal: defect rate exceeds policy");
+
+  certificates.insert(id, Certificate {
+    qaCommitment: disclose(qaCommitment(report, batchSalt(id))),
+    ownerTag: disclose(ownerTag(sk, id)),
+    policyVersion: policyVersion.read(),
+    status: CertStatus.active
+  });
+  certifiedCount.increment(1);
+}
+
+// Selective disclosure: the producing supplier (and only it) can choose to
+// publish the raw QA report of one batch, e.g. for an incident investigation.
+// The circuit proves the report matches the commitment stored at certification.
+export circuit discloseBatchReport(batchId: Bytes<32>): [] {
+  const id = disclose(batchId);
+  assert(certificates.member(id), "SourceSeal: unknown batch");
+  const cert = certificates.lookup(id);
+  const sk = supplierSecretKey();
+  assert(cert.ownerTag == ownerTag(sk, id), "SourceSeal: caller did not certify this batch");
+  const report = batchQaReport(id);
+  assert(cert.qaCommitment == qaCommitment(report, batchSalt(id)), "SourceSeal: report does not match commitment");
+  disclosedReports.insert(id, disclose(report));
+}
+
+// ---------------------------------------------------------------- buyer / verifier
+
+// Anyone (e.g. a buyer or customs) can check a batch on-chain.
+export circuit isCertified(batchId: Bytes<32>): Boolean {
+  const id = disclose(batchId);
+  if (!certificates.member(id)) {
+    return false;
+  }
+  return certificates.lookup(id).status == CertStatus.active;
+}

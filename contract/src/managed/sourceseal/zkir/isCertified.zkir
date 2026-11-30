@@ -1,0 +1,34 @@
+{
+  "version": { "major": 3, "minor": 1 },
+  "do_communications_commitment": true,
+  "inputs": [
+    { "name": "%batchId.0", "type": "Scalar<BLS12-381>" },
+    { "name": "%batchId.1", "type": "Scalar<BLS12-381>" }
+  ],
+  "outputs": [
+    "Scalar<BLS12-381>"
+  ],
+  "instructions": [
+    { "op": "constrain_bits", "val": "%batchId.0", "bits": 8 },
+    { "op": "constrain_bits", "val": "%batchId.1", "bits": 248 },
+    { "op": "public_input", "type": "Scalar<BLS12-381>", "output": "%t.2", "guard": null },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x30"] },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x50", "0x01", "0x01", "0x06"] },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x10", "0x01", "0x01", "0x20", "%batchId.0", "%batchId.1"] },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x18"] },
+    { "op": "impact", "guard": "0x01", "inputs": ["0x0d", "0x01", "0x01", "%t.2"] },
+    { "op": "public_input", "type": "Scalar<BLS12-381>", "output": "%t.3", "guard": "%t.2" },
+    { "op": "public_input", "type": "Scalar<BLS12-381>", "output": "%t.4", "guard": "%t.2" },
+    { "op": "public_input", "type": "Scalar<BLS12-381>", "output": "%t.5", "guard": "%t.2" },
+    { "op": "public_input", "type": "Scalar<BLS12-381>", "output": "%t.6", "guard": "%t.2" },
+    { "op": "public_input", "type": "Scalar<BLS12-381>", "output": "%t.7", "guard": "%t.2" },
+    { "op": "public_input", "type": "Scalar<BLS12-381>", "output": "%t.8", "guard": "%t.2" },
+    { "op": "impact", "guard": "%t.2", "inputs": ["0x30"] },
+    { "op": "impact", "guard": "%t.2", "inputs": ["0x50", "0x01", "0x01", "0x06"] },
+    { "op": "impact", "guard": "%t.2", "inputs": ["0x50", "0x01", "0x20", "%batchId.0", "%batchId.1"] },
+    { "op": "impact", "guard": "%t.2", "inputs": ["0x0c", "0x04", "0x20", "0x20", "0x08", "0x01", "%t.3", "%t.4", "%t.5", "%t.6", "%t.7", "%t.8"] },
+    { "op": "test_eq", "output": "%t.9", "a": "%t.8", "b": "0x00" },
+    { "op": "cond_select", "output": "%t.10", "bit": "%t.2", "a": "%t.9", "b": "0x00" },
+    { "op": "output", "vals": ["%t.10"] }
+  ]
+}

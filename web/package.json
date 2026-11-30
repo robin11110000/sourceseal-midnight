@@ -1,0 +1,16 @@
+{
+  "name": "@sourceseal/web",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "license": "Apache-2.0",
+  "description": "SourceSeal browser demo (runs the compiled Compact contract client-side)",
+  "devDependencies": {
+    "vite": "^8.4.0",
+    "vite-plugin-wasm": "^3.6.0"
+  },
+  "private": true,
+  "type": "module"
+}

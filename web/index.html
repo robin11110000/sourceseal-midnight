@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SourceSeal</title>
+<style>
+  :root { --bg:#f5f6fb; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#4f46e5; --ok:#047857; --okbg:#ecfdf5; --bad:#b91c1c; --badbg:#fef2f2; --pub:#eef2ff; --priv:#fff7ed; --privline:#fdba74; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0b1020; --card:#131a2e; --ink:#e5e7eb; --muted:#9ca3af; --line:#26304a; --accent:#818cf8; --ok:#34d399; --okbg:#05291f; --bad:#f87171; --badbg:#2a0e0e; --pub:#1a2140; --priv:#2a1d0e; --privline:#9a5b16; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
+  header { padding:16px 24px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { font-size:20px; margin:0; }
+  .badge { font-size:12px; padding:3px 10px; border-radius:999px; background:var(--pub); color:var(--accent); font-weight:600; }
+  .sub { color:var(--muted); }
+  main { padding:20px 24px; display:grid; gap:16px; grid-template-columns:repeat(3, minmax(0,1fr)); max-width:1400px; margin:0 auto; }
+  .wide { grid-column:1 / -1; }
+  .half { grid-column:span 1; }
+  @media (max-width:1000px) { main { grid-template-columns:1fr; } .half { grid-column:1 / -1; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  .card h2 { font-size:15px; margin:0 0 4px; }
+  .card .role { font-size:12px; color:var(--muted); margin-bottom:12px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+  input, select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; min-width:0; }
+  button { margin-top:10px; padding:8px 12px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--accent); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .supplier { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .pill { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600; white-space:nowrap; }
+  .pill.ok { background:var(--okbg); color:var(--ok); } .pill.bad { background:var(--badbg); color:var(--bad); } .pill.neutral { background:var(--pub); color:var(--accent); }
+  .pubbox { background:var(--pub); }
+  .privbox { background:var(--priv); border-color:var(--privline); border-style:dashed; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { text-align:left; padding:6px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  code { font-family:Consolas,monospace; font-size:12px; word-break:break-all; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; }
+  .kv dt { color:var(--muted); } .kv dd { margin:0; }
+  .result { margin-top:12px; padding:10px 12px; border-radius:8px; font-weight:600; display:none; }
+  .result.ok { display:block; background:var(--okbg); color:var(--ok); } .result.bad { display:block; background:var(--badbg); color:var(--bad); }
+  .log { max-height:280px; overflow:auto; }
+  .log td:first-child { white-space:nowrap; color:var(--muted); }
+  .hint { font-size:12px; color:var(--muted); margin-top:8px; }
+  .scroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔏 SourceSeal</h1>
+  <span class="sub">Private supply-chain certification on Midnight</span>
+  <span class="badge" title="Every action executes the compiled Compact circuits in your browser via @midnight-ntwrk/compact-runtime (WebAssembly)">Compiled Compact contract · runs in your browser</span>
+  <span style="flex:1"></span>
+  <button class="ghost" onclick="api('/api/reset').then(refresh)">Reset demo</button>
+</header>
+
+<main>
+  <!-- Regulator -->
+  <section class="card">
+    <h2>① Regulator / certification body</h2>
+    <div class="role">Approves audited suppliers by commitment only, and sets the public QA policy.</div>
+    <div id="supplierApprovals"></div>
+    <label>Policy: max cold-chain excursion (min) · max defects (bps)</label>
+    <div class="row"><input id="polEx" type="number" min="0" value="30"><input id="polDe" type="number" min="0" value="50"></div>
+    <button onclick="setPolicy()">Update policy</button>
+    <label>Recall a batch</label>
+    <div class="row"><input id="recallLabel" placeholder="LOT-NV-0001"><button style="margin-top:0;flex:0 0 auto" onclick="recall()">Recall</button></div>
+  </section>
+
+  <!-- Supplier -->
+  <section class="card">
+    <h2>② Supplier</h2>
+    <div class="role">Records QA data privately, then proves compliance in zero knowledge.</div>
+    <label>Acting as</label>
+    <select id="sup"></select>
+    <label>Batch id</label>
+    <input id="batch" value="LOT-NV-0001" maxlength="32">
+    <div class="row">
+      <div><label>Excursion (min) 🔒</label><input id="ex" type="number" min="0" value="12"></div>
+      <div><label>Defects (bps) 🔒</label><input id="de" type="number" min="0" value="20"></div>
+    </div>
+    <div class="row">
+      <button class="ghost" onclick="recordBatch()">1 · Record QA privately</button>
+      <button onclick="certify()">2 · Certify (ZK proof)</button>
+    </div>
+    <button class="ghost" style="width:100%" onclick="disclose()">Selectively disclose this batch's report</button>
+    <div class="hint">🔒 values stay in the supplier's private state. Only a commitment and a per-batch tag go on-chain.</div>
+  </section>
+
+  <!-- Buyer -->
+  <section class="card">
+    <h2>③ Buyer / customs</h2>
+    <div class="role">Checks any batch on-chain. Learns <i>that</i> an approved supplier certified it, not <i>who</i>.</div>
+    <label>Batch id</label>
+    <input id="verifyLabel" value="LOT-NV-0001">
+    <button onclick="verify()">Verify batch</button>
+    <div id="verifyResult" class="result"></div>
+  </section>
+
+  <!-- Public ledger -->
+  <section class="card pubbox half" style="grid-column:span 2">
+    <h2>🌐 Public ledger: what everyone sees</h2>
+    <div class="role">Midnight public state: contract ledger fields.</div>
+    <dl class="kv" id="pubKv"></dl>
+    <div class="scroll" style="margin-top:10px"><table>
+      <thead><tr><th>Batch</th><th>QA commitment</th><th>Owner tag</th><th>Policy v</th><th>Status</th></tr></thead>
+      <tbody id="certRows"></tbody>
+    </table></div>
+    <div id="discWrap" style="margin-top:10px"></div>
+  </section>
+
+  <!-- Private state -->
+  <section class="card privbox half">
+    <h2>🔒 Private state: never leaves each supplier</h2>
+    <div class="role">Midnight private state, used only as witness inputs to proofs.</div>
+    <div id="privList"></div>
+  </section>
+
+  <!-- Log -->
+  <section class="card wide">
+    <h2>Circuit activity</h2>
+    <div class="role">Each row is a call to a compiled Compact circuit. "Disclosed" lists exactly what that transaction makes public.</div>
+    <div class="log scroll"><table><thead><tr><th>Time</th><th>Circuit</th><th>Action</th><th>Disclosed on-chain</th></tr></thead><tbody id="logRows"></tbody></table></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+async function api(path, body) {
+  // Executes the compiled Compact contract in this browser tab (see src/main.ts).
+  const out = await window.sourceseal.handleApi(path, JSON.parse(JSON.stringify(body || {})));
+  return JSON.parse(JSON.stringify(out));
+}
+let state;
+async function refresh() {
+  state = await api('/api/state');
+  const pub = state.public, priv = state.private;
+  // supplier approvals
+  $('supplierApprovals').innerHTML = priv.map((s) => `
+    <div class="supplier"><div><b>${esc(s.display)}</b><br><code class="sub">commitment ${esc(s.commitment)}</code></div>
+    ${s.approved ? '<span class="pill ok">approved</span>' : `<button class="ghost" style="margin:0" onclick="approve('${s.id}')">Approve</button>`}</div>`).join('');
+  const cur = $('sup').value;
+  $('sup').innerHTML = priv.map((s) => `<option value="${s.id}">${esc(s.display)}${s.approved ? '' : ' (not approved)'}</option>`).join('');
+  if (cur) $('sup').value = cur;
+  // public
+  $('pubKv').innerHTML = `
+    <dt>Regulator key</dt><dd><code>${pub.regulator.slice(0, 24)}…</code></dd>
+    <dt>Policy (v${pub.policy.version})</dt><dd>excursion ≤ <b>${pub.policy.maxExcursionMinutes}</b> min · defects ≤ <b>${pub.policy.maxDefectBps}</b> bps</dd>
+    <dt>Approved-supplier tree</dt><dd>${pub.supplierCount} leaves · root <code>${pub.supplierTreeRoot}</code> <span class="sub">(no names)</span></dd>
+    <dt>Certified batches</dt><dd>${pub.certifiedCount}</dd>`;
+  $('certRows').innerHTML = pub.certificates.length ? pub.certificates.map((c) => `
+    <tr><td><b>${esc(c.batch)}</b></td><td><code>${c.qaCommitment.slice(0, 18)}…</code></td><td><code>${c.ownerTag.slice(0, 18)}…</code></td><td>${c.policyVersion}</td>
+    <td><span class="pill ${c.status === 'active' ? 'ok' : 'bad'}">${c.status}</span></td></tr>`).join('')
+    : '<tr><td colspan="5" class="sub">No certificates yet.</td></tr>';
+  $('discWrap').innerHTML = pub.disclosedReports.length ? `<b>Selectively disclosed reports</b><table><thead><tr><th>Batch</th><th>Excursion</th><th>Defects</th></tr></thead><tbody>${
+    pub.disclosedReports.map((d) => `<tr><td>${esc(d.batch)}</td><td>${d.excursionMinutes} min</td><td>${d.defectBps} bps</td></tr>`).join('')}</tbody></table>` : '';
+  // private
+  $('privList').innerHTML = priv.map((s) => `
+    <div style="margin-bottom:12px"><b>${esc(s.display)}</b><div class="sub">secret key <code>${s.secretKey}</code></div>
+    ${s.batches.length ? `<table><thead><tr><th>Batch</th><th>Excursion</th><th>Defects</th><th></th></tr></thead><tbody>${s.batches.map((b) => `
+      <tr><td>${esc(b.batch)}</td><td>${b.excursionMinutes} min</td><td>${b.defectBps} bps</td><td>${b.certified ? '<span class="pill ok">certified</span>' : '<span class="pill neutral">private only</span>'}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="sub">no batches</div>'}</div>`).join('');
+  // log
+  $('logRows').innerHTML = state.log.map((l) => `
+    <tr><td>${esc(l.t)}</td><td><code>${esc(l.circuit)}</code></td><td style="color:${l.ok ? 'inherit' : 'var(--bad)'}">${l.ok ? '✅' : '⛔'} ${esc(l.detail)}</td><td class="sub">${esc(l.disclosed || '—')}</td></tr>`).join('');
+}
+async function approve(id) { await api('/api/approve', { supplier: id }); refresh(); }
+async function setPolicy() { await api('/api/policy', { maxExcursion: $('polEx').value, maxDefect: $('polDe').value }); refresh(); }
+async function recall() { await api('/api/recall', { label: $('recallLabel').value }); refresh(); }
+async function recordBatch() { await api('/api/batch', { supplier: $('sup').value, label: $('batch').value, excursion: $('ex').value, defect: $('de').value }); refresh(); }
+async function certify() { await api('/api/certify', { supplier: $('sup').value, label: $('batch').value }); $('verifyLabel').value = $('batch').value; $('recallLabel').value = $('batch').value; refresh(); }
+async function disclose() { await api('/api/disclose', { supplier: $('sup').value, label: $('batch').value }); refresh(); }
+async function verify() {
+  const r = await api('/api/verify', { label: $('verifyLabel').value });
+  const el = $('verifyResult');
+  if (r.ok && r.result) { el.className = 'result ok'; el.textContent = '✅ Certified by an approved supplier and compliant with policy. Supplier identity and QA data not revealed.'; }
+  else if (r.ok) { el.className = 'result bad'; el.textContent = '⛔ Not certified (unknown or recalled batch).'; }
+  else { el.className = 'result bad'; el.textContent = '⛔ ' + r.error; }
+  refresh();
+}
+window.addEventListener('sourceseal-ready', refresh);
+</script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
