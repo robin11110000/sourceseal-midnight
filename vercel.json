@@ -1,6 +1,0 @@
-{
-  "installCommand": "npm --prefix contract ci && npm --prefix web ci",
-  "buildCommand": "npm --prefix web run build",
-  "outputDirectory": "web/dist",
-  "framework": null
-}

@@ -12,5 +12,8 @@
     "vite-plugin-wasm": "^3.6.0"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@midnight-ntwrk/compact-runtime": "^0.21.0"
+  }
 }
