@@ -10,7 +10,7 @@ Submission for **AKINDO × Midnight: Build Privacy-First Apps on Midnight (Wave 
 |---|---|
 | 📄 Contract | [`contract/src/sourceseal.compact`](contract/src/sourceseal.compact) |
 | 🧪 Tests | [`contract/src/test/sourceseal.test.ts`](contract/src/test/sourceseal.test.ts) (19 tests against the **compiled** circuits) |
-| 🖥️ Live demo | **_Vercel link_**: runs the compiled contract **in your browser** (WebAssembly) · source in [`web/`](web) |
+| 🖥️ Live demo | **[sourceseal-midnight.vercel.app](https://sourceseal-midnight.vercel.app)**: runs the compiled contract **in your browser** (WebAssembly) · source in [`web/`](web) |
 | 📊 Slide deck | [`docs/SourceSeal-deck.pdf`](docs/SourceSeal-deck.pdf) |
 | 🎥 Demo video | _link added at submission_ |
 

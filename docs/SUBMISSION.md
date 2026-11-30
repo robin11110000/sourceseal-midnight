@@ -22,4 +22,4 @@ Pharma, vaccine and food buyers must verify that every batch comes from an audit
 - CI: installs Compact, compiles, typechecks, and runs the tests.
 - Honest scope: not yet deployed to Preprod. That's the next milestone, along with signed IoT data-logger attestations and a pilot with a cold-chain certification body.
 
-**Links:** GitHub repo · Deck: `docs/SourceSeal-deck.pdf` · Demo video: (YouTube link)
+**Links:** Live demo: https://sourceseal-midnight.vercel.app · GitHub repo: https://github.com/robin11110000/sourceseal-midnight · Deck: `docs/SourceSeal-deck.pdf` · Demo video: (YouTube link)

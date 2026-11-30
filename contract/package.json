@@ -9,12 +9,27 @@
   "license": "Apache-2.0",
   "description": "SourceSeal Compact contract, witnesses, simulator and tests",
   "dependencies": {
-    "@midnight-ntwrk/compact-runtime": "^0.21.0"
+    "@midnight-ntwrk/compact-js": "^3.0.2",
+    "@midnight-ntwrk/compact-runtime": "^0.21.0",
+    "@midnight-ntwrk/ledger-v9": "^1.0.2",
+    "@midnight-ntwrk/midnight-js-contracts": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-http-client-proof-provider": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-level-private-state-provider": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-node-zk-config-provider": "^5.0.1",
+    "@midnight-ntwrk/midnight-js-types": "^5.0.1",
+    "@midnight-ntwrk/wallet-sdk-abstractions": "^3.0.0",
+    "@midnight-ntwrk/wallet-sdk-dust-wallet": "^5.1.0",
+    "@midnight-ntwrk/wallet-sdk-facade": "^5.0.1",
+    "@midnight-ntwrk/wallet-sdk-hd": "^4.0.0",
+    "@midnight-ntwrk/wallet-sdk-shielded": "^4.0.1",
+    "@midnight-ntwrk/wallet-sdk-unshielded-wallet": "^4.0.1",
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "vitest": "^3.2.7",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
-    "@types/node": "^26.6.11"
+    "vitest": "^3.2.7"
   },
   "type": "module",
   "private": true
