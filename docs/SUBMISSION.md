@@ -43,7 +43,7 @@ See `docs/CHANGES.md` for the full table. Each item fixes a weakness of the earl
 
 ## Honest status
 
-- v1 is deployed on Preview (`4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02`, 6 txs, `deployments/preview.json`). The v2 lifecycle script is `npm run deploy:preview`. *(Update this line with the v2 address once deployed.)*
+- **v2 is live on Midnight Preview** at `cd1a71ac6e9a1eca66328c27ba0849addeb8f93ac91dc797891fdb4522e4fa70`: 16 transactions with real proofs, including certification with in-circuit ECDSA P-256, disclosure and recall (`deployments/preview-v2.json`). The deploy uses 4 core circuits plus 7 verifier-key insert transactions, because all 11 keys in one transaction exceed Preview's per-block write budget.
 - `certifyBatch` has a 229 MB prover key because of in-circuit ECDSA, so it needs a proof server.
 - There's no pilot or customer yet. `docs/VALIDATION.md` holds the discovery plan and the riskiest assumptions.
 

@@ -64,7 +64,7 @@ pre.term { background:#0f1729; color:#d6dbef; border-radius:10px; padding:10px 1
   <h1>🔏 SourceSeal</h1>
   <p class="lead">Prove a lot came from an <b>audited supplier</b> and that an <b>accredited cold-chain logger signed</b> an in-range record,<br>without revealing <b>who made it</b> or <b>the readings</b>.</p>
   <div class="grid3 meta">
-    <div><div class="lbl">On Midnight Preview</div>v1 contract <code>4b37d66a…fe02</code> (6 txs)<br>v2 lifecycle: <code>npm run deploy:preview</code></div>
+    <div><div class="lbl">Live on Midnight Preview (v2)</div><code>cd1a71ac6e9a1eca66328c27ba0849ad<br>deb8f93ac91dc797891fdb4522e4fa70</code><br>16 txs incl. in-circuit ECDSA certify</div>
     <div><div class="lbl">Live demo</div><code>sourceseal-midnight-v2.vercel.app</code><div class="lbl" style="margin-top:14px">Source</div><code>github.com/robin11110000/sourceseal-midnight</code></div>
     <div><div class="lbl">Program</div>AKINDO × Midnight<br><b>Build Privacy-First Apps on Midnight</b><br>supply chain / manufacturing</div>
   </div>
@@ -128,7 +128,7 @@ pre.term { background:#0f1729; color:#d6dbef; border-radius:10px; padding:10px 1
 
 <section class="slide shotslide"><div class="kicker">Connected to Midnight</div><h2 style="margin-bottom:12px">Buyers verify against the live Preview contract, straight from the browser</h2>
 <img class="shot" src="screenshots/v2-04-live-preview.jpg" style="width:1152px">
-<p class="cap2">Public indexer (GraphQL) → <code>ContractState.deserialize</code> → the compiled contract's own <code>ledger()</code>. No backend, no wallet, nothing mocked. v1 is live now; v2 is picked up automatically after <code>npm run deploy:preview</code>.</p>
+<p class="cap2">Public indexer (GraphQL) → <code>ContractState.deserialize</code> → the compiled contract's own <code>ledger()</code>. No backend, no wallet, nothing mocked. v2 contract <code>cd1a71ac…fa70</code>: 2 suppliers, 1 accredited logger, 2 lots (1 disclosed, 1 recalled).</p>
 <div class="foot"><span>SourceSeal</span><span>7 / 11</span></div></section>
 
 <section class="slide qa"><div class="kicker">Quality assurance</div><h2>Tested like it guards vaccines</h2>
@@ -169,7 +169,7 @@ pre.term { background:#0f1729; color:#d6dbef; border-radius:10px; padding:10px 1
 
 <section class="slide"><div class="kicker">Roadmap</div><h2>From mechanism to pilot</h2>
 <div class="flow">
-  <div class="step"><div class="num">1</div><h3>Deploy v2</h3><p>Full v2 lifecycle on Preview with real proofs; live panel switches over automatically.</p></div><div class="arrow">→</div>
+  <div class="step"><div class="num">1</div><h3>Preprod</h3><p>v2 is live on Preview (16 txs). Next: the same lifecycle on Preprod.</p></div><div class="arrow">→</div>
   <div class="step"><div class="num">2</div><h3>Real logger data</h3><p>Import a vendor's signed export; device-computed summaries in secure elements.</p></div><div class="arrow">→</div>
   <div class="step"><div class="num">3</div><h3>Metadata privacy</h3><p>Shared submission relayer; batching.</p></div><div class="arrow">→</div>
   <div class="step"><div class="num">4</div><h3>Pilot</h3><p>One certification body, one 3PL, 3–5 suppliers, one buyer.</p></div>

@@ -1,0 +1,134 @@
+{
+  "network": "preview",
+  "version": 2,
+  "steps": [
+    {
+      "circuit": "insertVerifierKey(discloseBatchReport)",
+      "txId": "00c4f8c6098b4c310889ae18e3f247b561563291917a5fc9ea90edc1b03ffbd9d7",
+      "blockHeight": "530288",
+      "note": "maintenance tx"
+    },
+    {
+      "circuit": "insertVerifierKey(recallBatch)",
+      "txId": "00f0f8b7f7b61a4f0f538b7ee57176dc431729e0685f16e0348c037c1876c7e62a",
+      "blockHeight": "530291",
+      "note": "maintenance tx"
+    },
+    {
+      "circuit": "insertVerifierKey(updatePolicy)",
+      "txId": "009c1648b7e5e5721375ca45181a9d43568623460708bb8450c48ff0e8d5e09d23",
+      "blockHeight": "530294",
+      "note": "maintenance tx"
+    },
+    {
+      "circuit": "insertVerifierKey(rotateSupplierSet)",
+      "txId": "009122cd5b77b431226a9d53740ee086bd27bddf94a6967755a1ba798b50409736",
+      "blockHeight": "530297",
+      "note": "maintenance tx"
+    },
+    {
+      "circuit": "insertVerifierKey(rotateAttestorSet)",
+      "txId": "00bb4e44f16a8e59687705defb84807ee84d557dc11b8b02b378cba2fad441eb31",
+      "blockHeight": "530300",
+      "note": "maintenance tx"
+    },
+    {
+      "circuit": "insertVerifierKey(proposeRegulator)",
+      "txId": "0093b37007babef90a90e52d7603838bc48efe72ee4ca0c9cd2cfae551c87f7ee0",
+      "blockHeight": "530303",
+      "note": "maintenance tx"
+    },
+    {
+      "circuit": "insertVerifierKey(acceptRegulator)",
+      "txId": "00b6b97f788e637df4d038896a1b301dae901c83eacb325c642b75aa12a11d8554",
+      "blockHeight": "530306",
+      "note": "maintenance tx"
+    },
+    {
+      "circuit": "approveSupplier",
+      "txId": "00ad339e80466b13f82d8d109e5514ce7179d726761ff2d85a41487a62521d0d80",
+      "blockHeight": "530310",
+      "note": "opaque commitment, supplier 1"
+    },
+    {
+      "circuit": "approveSupplier",
+      "txId": "006355d5400d6bfdf86628e8675c968d356933cac9d53a99b76526fa7632b980e1",
+      "blockHeight": "530314",
+      "note": "opaque commitment, supplier 2 (anonymity set = 2)"
+    },
+    {
+      "circuit": "approveAttestor",
+      "txId": "00acff4a4b15e1bf4efdb04ad1a6d03b8df160b718594d78b299c7c7fadd70748b",
+      "blockHeight": "530318",
+      "note": "P-256 key commitment of the data logger"
+    },
+    {
+      "circuit": "certifyBatch",
+      "txId": "00d22f861fd9d3d79f7e704e54c3a361233d3ac5f1aa016477f60ee95eddbc1f13",
+      "blockHeight": "530329",
+      "note": "LOT-PREVIEW-V2-0001"
+    },
+    {
+      "circuit": "discloseBatchReport",
+      "txId": "003c97937ec2013d2a11204e0a3cf7b63d17e694123eb3bc34b8fb11882ecaf021",
+      "blockHeight": "530333",
+      "note": "LOT-PREVIEW-V2-0001"
+    },
+    {
+      "circuit": "certifyBatch",
+      "txId": "00d21e446cbbea9203dc49de1f571a963575b701d40fe96aa8d2e06ce065d950ed",
+      "blockHeight": "530342",
+      "note": "LOT-PREVIEW-V2-0002"
+    },
+    {
+      "circuit": "recallBatch",
+      "txId": "0043d4f16e56dc2813ba2d179a576520db202eb111764ba95b6157bc3a2df6ef67",
+      "blockHeight": "530346",
+      "note": "LOT-PREVIEW-V2-0002"
+    }
+  ],
+  "proofServer": "http://127.0.0.1:6300",
+  "wallet": "mn_addr_preview1qw3h449u6rvjywffdy97msc546jd9xdamf9dnftdwqkzzga4cx6sw0axah",
+  "contractAddress": "cd1a71ac6e9a1eca66328c27ba0849addeb8f93ac91dc797891fdb4522e4fa70",
+  "deployTxId": "004625fe069a79c36dcd87a83988d96d1a045873c2d5b2c53997e15c9cc95b9c32",
+  "deployBlockHeight": "530284",
+  "deployedAt": "2026-12-13T22:56:26.779Z",
+  "finalLedger": {
+    "regulatorKeyHash": "24a72a22d32cbb0f8fd6f8a570ea40509e0b24b688341f87b7fdfd794cb848a7",
+    "policy": {
+      "minTempDeci": "520",
+      "maxTempDeci": "580",
+      "maxExcursionMinutes": "30",
+      "maxDefectBps": "50",
+      "minSuppliers": "2",
+      "version": "1"
+    },
+    "epoch": "1",
+    "supplierCount": "2",
+    "attestorCount": "1",
+    "certifiedCount": "2",
+    "certificates": [
+      {
+        "lotHash": "b8e18f9805349386cc8861c545e95525019fb6ec7c3507f92a6f7c6b39e4039c",
+        "qaCommitment": "ab3c59105110a2e13416fc034a2db827a50e1a2dd1d0664a32950638ae925794",
+        "ownerTag": "aae763b713241501f3927abd7eee50db7ccd84d0766983577142e1c8eaa31d3f",
+        "policyVersion": "1",
+        "epoch": "1",
+        "validUntil": "1812753463",
+        "status": "active"
+      },
+      {
+        "lotHash": "f3e3ff3306350991003eb7dc7286f6da029cea2081036247d6a44413753a942a",
+        "qaCommitment": "ceab1ca7ef7a4dc30d64545d1ee14862cd705943f93219c8d6a1f659b31f1516",
+        "ownerTag": "bae75def3ad6664e0ca4fb8e9c089f07e5366c87b530074d36ec8d13d48756dc",
+        "policyVersion": "1",
+        "epoch": "1",
+        "validUntil": "1812753463",
+        "status": "recalled"
+      }
+    ],
+    "disclosedLots": [
+      "b8e18f9805349386cc8861c545e95525019fb6ec7c3507f92a6f7c6b39e4039c"
+    ]
+  }
+}

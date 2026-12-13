@@ -15,7 +15,9 @@ import crypto from 'node:crypto';
 import { p256 } from '@noble/curves/nist.js';
 import { CompiledContract } from '@midnight-ntwrk/compact-js';
 import { ContractState } from '@midnight-ntwrk/compact-runtime';
-import { deployContract, findDeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
+import { deployContract, findDeployedContract, submitInsertVerifierKeyTx } from '@midnight-ntwrk/midnight-js-contracts';
+import { NodeZkConfigProvider } from '@midnight-ntwrk/midnight-js-node-zk-config-provider';
+import { CoreContract, LATER_CIRCUITS } from './core-contract.ts';
 import { Contract, ledger, pureCircuits } from '../src/managed/sourceseal/contract/index.js';
 import { witnesses, toHex, type SourceSealPrivateState } from '../src/witnesses.ts';
 import { attestLot, batchRefOf, newAttestor, reportOf, attestorCommitment, type LotRecord } from '../src/attestor.ts';
@@ -73,6 +75,8 @@ const lots = (): SourceSealPrivateState['lots'] => ({
 
 const CC: any = CompiledContract;
 const compiled = CC.make('SourceSeal', Contract).pipe(CC.withWitnesses(witnesses), CC.withCompiledFileAssets(ZK_ASSETS_DIR));
+// Deploy only the core circuits (block write budget), then insert the other verifier keys (see core-contract.ts).
+const compiledCore = CC.make('SourceSeal', CoreContract).pipe(CC.withWitnesses(witnesses), CC.withCompiledFileAssets(ZK_ASSETS_DIR));
 
 rec.proofServer = PREVIEW.provingServerUrl;
 console.log(`proof server: ${PREVIEW.provingServerUrl}`);
@@ -95,27 +99,40 @@ try {
   const regState: SourceSealPrivateState = { regulatorSecretKey: regulatorSk, lots: {} };
 
   // 1) deploy: 2–8 °C, ≤ 30 min out of range, ≤ 50 bps defects, anonymity set ≥ 2
-  let regulator: any;
   if (!rec.contractAddress) {
-    console.log('1/8 deploying SourceSeal v2…');
-    regulator = await deployContract(regProviders as any, {
-      compiledContract: compiled,
+    console.log('1/8 deploying SourceSeal v2 (core circuits)…');
+    const deployed: any = await deployContract(regProviders as any, {
+      compiledContract: compiledCore,
       args: [30n, 50n, 520n, 580n, 2n],
       privateStateId: 'regulator',
       initialPrivateState: regState,
     } as any);
-    rec.contractAddress = regulator.deployTxData.public.contractAddress;
-    rec.deployTxId = regulator.deployTxData.public.txId;
-    rec.deployBlockHeight = String(regulator.deployTxData.public.blockHeight ?? '');
+    rec.contractAddress = deployed.deployTxData.public.contractAddress;
+    rec.deployTxId = deployed.deployTxData.public.txId;
+    rec.deployBlockHeight = String(deployed.deployTxData.public.blockHeight ?? '');
     rec.deployedAt = new Date().toISOString();
     save(rec);
     console.log('   DEPLOYED', rec.contractAddress, 'tx', rec.deployTxId);
   } else {
     console.log('1/8 already deployed:', rec.contractAddress);
-    regulator = await findDeployedContract(regProviders as any, {
-      contractAddress: rec.contractAddress, compiledContract: compiled, privateStateId: 'regulator', initialPrivateState: regState,
-    } as any);
   }
+  {
+    const zk = new NodeZkConfigProvider<string>(ZK_ASSETS_DIR);
+    for (const circuit of LATER_CIRCUITS) {
+      const read = await (regProviders.publicDataProvider as any).queryContractState(rec.contractAddress);
+      const cs = read.contractState.deserialize({ v9: ContractState });
+      if (cs.operation(circuit)?.verifierKey) continue;
+      console.log(`   inserting verifier key: ${circuit}…`);
+      const vk = await zk.getVerifierKey(circuit);
+      const res: any = await submitInsertVerifierKeyTx(regProviders as any, compiled, rec.contractAddress, circuit as any, vk);
+      rec.steps.push({ circuit: `insertVerifierKey(${circuit})`, txId: res?.public?.txId, blockHeight: String(res?.public?.blockHeight ?? ''), note: 'maintenance tx' });
+      save(rec);
+      console.log(`   ✔ insertVerifierKey(${circuit}) tx ${res?.public?.txId}`);
+    }
+  }
+  const regulator: any = await findDeployedContract(regProviders as any, {
+    contractAddress: rec.contractAddress, compiledContract: compiled, privateStateId: 'regulator',
+  } as any);
   const address = rec.contractAddress!;
   const supplier: any = await findDeployedContract(supProviders as any, {
     contractAddress: address, compiledContract: compiled, privateStateId: 'supplier',

@@ -10,7 +10,7 @@ Built for AKINDO × Midnight *Build Privacy-First Apps on Midnight* · track: su
 | 🧪 Tests | 45 tests on the compiled circuits (43 scenario + 2 property-based), 17/17 asserts attacked, 3 browser end-to-end tests ([output](docs/test-output.txt)) |
 | 🛡️ Threat model | [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): guarantees, each mapped to its circuit check and the test that attacks it |
 | 🖥️ Live demo | [sourceseal-midnight-v2.vercel.app](https://sourceseal-midnight-v2.vercel.app): compiled contract in your browser + live read of Midnight Preview |
-| 🔗 On-chain | Preview contract `4b37d66a…fe02` (v1, 6 txs); v2 lifecycle via `npm run deploy:preview` ([status](#on-chain-status)) |
+| 🔗 On-chain | **v2 live on Midnight Preview**: `cd1a71ac…fa70`, 16 txs incl. in-circuit ECDSA certification ([status](#on-chain-status)) |
 | 📊 Deck · 🎥 video | [`docs/SourceSeal-deck.pdf`](docs/SourceSeal-deck.pdf) · [`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md) |
 | 🔄 What changed | [`docs/CHANGES.md`](docs/CHANGES.md): v1 (Wave 3 submission) → v2 |
 
@@ -113,7 +113,9 @@ The **🛰️ Live on Midnight Preview** card queries Midnight's public Preview 
 ## On-chain status
 
 * **v1** (the Wave 3 submission) is deployed on Midnight Preview at `4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02`. It has a 6-transaction lifecycle with real proofs (tx hashes and blocks are in [`deployments/preview.json`](deployments/preview.json)). Note that this deployment has **one** approved supplier, so its anonymity set is 1; v2's `minSuppliers` exists to prevent exactly that.
-* **v2**: `npm run deploy:preview` deploys v2 and runs deploy → approveSupplier ×2 → approveAttestor → certifyBatch (in-circuit ECDSA) → disclose → certifyBatch → recall, writing `deployments/preview-v2.json`. The web demo and `verify:preview` switch to v2 automatically when that file exists. It needs a funded Preview wallet (`npm run wallet:preview`) and a local proof server: `docker run -p 6300:6300 midnightntwrk/proof-server:9.0.2`.
+* **v2 is live on Midnight Preview** at `cd1a71ac6e9a1eca66328c27ba0849addeb8f93ac91dc797891fdb4522e4fa70`. The lifecycle ran with real proofs: deploy → 7 verifier-key inserts → approveSupplier ×2 → approveAttestor → certifyBatch (in-circuit ECDSA P-256) → discloseBatchReport → certifyBatch → recallBatch. Every tx hash and block is in [`deployments/preview-v2.json`](deployments/preview-v2.json), and `npm run verify:preview` decodes the state ([output](deployments/verify-output.txt)). The web demo's live panel reads it in the browser.
+* **Why the verifier-key inserts:** deploying all 11 circuits in one transaction writes about 32 KB, which is 64% of Preview's 50 KB per-block write budget, and the node rejects it ("Transaction would exhaust the block limits"). `deploy/core-contract.ts` deploys 4 core circuits (29%), then adds the other 7 keys with `VerifierKeyInsert` maintenance transactions signed by the deployer's maintenance authority.
+* To redeploy: fund a wallet (`npm run wallet:preview`), start a proof server (`docker run -p 6300:6300 midnightntwrk/proof-server:9.0.2`), and run `npm run deploy:preview` (idempotent).
 
 ## Honest limitations
 
