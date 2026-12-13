@@ -9,7 +9,7 @@ Built for AKINDO × Midnight *Build Privacy-First Apps on Midnight* · track: su
 | 📄 Contract | [`contract/src/sourceseal.compact`](contract/src/sourceseal.compact): 11 proof circuits, compiler 0.36.1 |
 | 🧪 Tests | 45 tests on the compiled circuits (43 scenario + 2 property-based), 17/17 asserts attacked, 3 browser end-to-end tests ([output](docs/test-output.txt)) |
 | 🛡️ Threat model | [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): guarantees, each mapped to its circuit check and the test that attacks it |
-| 🖥️ Live demo | [sourceseal-midnight.vercel.app](https://sourceseal-midnight.vercel.app): compiled contract in your browser + live read of Midnight Preview |
+| 🖥️ Live demo | [sourceseal-midnight-v2.vercel.app](https://sourceseal-midnight-v2.vercel.app): compiled contract in your browser + live read of Midnight Preview |
 | 🔗 On-chain | Preview contract `4b37d66a…fe02` (v1, 6 txs); v2 lifecycle via `npm run deploy:preview` ([status](#on-chain-status)) |
 | 📊 Deck · 🎥 video | [`docs/SourceSeal-deck.pdf`](docs/SourceSeal-deck.pdf) · [`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md) |
 | 🔄 What changed | [`docs/CHANGES.md`](docs/CHANGES.md): v1 (Wave 3 submission) → v2 |
@@ -106,7 +106,7 @@ Also: `npm run check:asserts` (17/17 asserts triggered by a test) and `npm run t
 
 ## Web demo
 
-[sourceseal-midnight.vercel.app](https://sourceseal-midnight.vercel.app) has four roles (regulator · data logger · supplier · buyer). Every button executes a compiled Compact circuit in the browser via the WebAssembly runtime, and attestor signatures are real P-256 signatures. Click **▶ 60-second guided tour** to see certification, two attacks rejected by the circuit, a policy failure, an unaccredited logger and expiry.
+[sourceseal-midnight-v2.vercel.app](https://sourceseal-midnight-v2.vercel.app) has four roles (regulator · data logger · supplier · buyer). Every button executes a compiled Compact circuit in the browser via the WebAssembly runtime, and attestor signatures are real P-256 signatures. Click **▶ 60-second guided tour** to see certification, two attacks rejected by the circuit, a policy failure, an unaccredited logger and expiry.
 
 The **🛰️ Live on Midnight Preview** card queries Midnight's public Preview indexer **from the browser**, deserializes the on-chain `ContractState` with `compact-runtime`, and decodes it with the compiled contract's own `ledger()`. Buyers can verify a lot against the real chain with no wallet and no backend.
 

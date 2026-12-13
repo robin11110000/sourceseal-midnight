@@ -51,4 +51,4 @@ See `docs/CHANGES.md` for the full table. Each item fixes a weakness of the earl
 
 Compact (compiler 0.36.1), Midnight compact-runtime and midnight-js, ECDSA P-256 (`@noble/curves`), TypeScript, Vitest + fast-check, Playwright, Vite + WebAssembly, Docker proof server, GitHub Actions, Vercel.
 
-**Links:** Live demo https://sourceseal-midnight.vercel.app · GitHub https://github.com/robin11110000/sourceseal-midnight · Deck `docs/SourceSeal-deck.pdf` · Demo video: (YouTube link)
+**Links:** Live demo https://sourceseal-midnight-v2.vercel.app · GitHub https://github.com/robin11110000/sourceseal-midnight · Deck `docs/SourceSeal-deck.pdf` · Demo video: (YouTube link)
