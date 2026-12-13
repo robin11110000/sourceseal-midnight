@@ -1,18 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// SourceSeal — private supply-chain certification on Midnight.
+// SourceSeal v2: private, hardware-attested supply-chain certification on Midnight.
 //
-// A regulator / certification body approves suppliers by adding an opaque
-// commitment of each supplier's secret key to a Merkle tree. A supplier can
-// then certify a production batch by proving, in zero knowledge, that:
-//   1. it is one of the approved suppliers (Merkle membership, identity hidden),
-//   2. the batch's private QA report satisfies the current public policy
-//      (cold-chain excursion minutes and defect rate below limits),
-// without revealing WHICH supplier made the batch or the raw QA numbers.
+// Actors
+//   Regulator / certification body  approves suppliers and attestors, sets the public policy
+//   Attestor                        an accredited data logger / QA lab holding a P-256 key.
+//                                   It signs (lot, supplier, expiry, report) off-chain.
+//   Supplier                        proves, in zero knowledge, that
+//                                     1. it is an approved supplier (Merkle membership, identity hidden),
+//                                     2. an approved attestor signed this lot's report FOR THIS supplier
+//                                        (ECDSA P-256 verified inside the circuit),
+//                                     3. the attested temperature series and defect rate satisfy the policy,
+//                                   without revealing which supplier it is or the raw report.
+//   Buyer / customs                 looks a physical lot up by its lot reference.
 //
-// Public ledger  : policy, approved-supplier tree root, batch certificates
-//                  (QA commitment + unlinkable owner tag + status).
-// Private state  : supplier secret key, raw QA reports, commitment salts.
+// What changed from v1
+//   - QA values are no longer self-reported: an attestor's signature is verified in-circuit.
+//   - The report is a 12-sample temperature time series; excursion minutes are COMPUTED in-circuit.
+//   - Certificates are keyed by the lot hash and need an attestor signature bound to the supplier,
+//     so an approved supplier cannot squat or pre-certify somebody else's lot.
+//   - Epoch rotation gives revocation (the supplier / attestor trees are rebuilt without the revoked
+//     party; the regulator may also invalidate every earlier certificate).
+//   - Certificates expire (attested validity window, enforced with block time).
+//   - Regulator handover is two-step (propose + accept), so the key can be rotated and cannot be
+//     lost to a typo.
+//   - A public minimum anonymity set (minSuppliers) blocks certification while the approved set is
+//     too small to hide anyone.
 
 pragma language_version >= 0.16;
 
@@ -22,27 +35,54 @@ import CompactStandardLibrary;
 
 export enum CertStatus { active, recalled }
 
+// Temperatures are encoded as deci-degrees Celsius with a +500 offset (so -50.0 C = 0, 2.0 C = 520,
+// 8.0 C = 580). The offset keeps every value unsigned.
 export struct QaReport {
-  excursionMinutes: Uint<16>,   // minutes the batch spent outside its cold-chain range
-  defectBps: Uint<16>,          // defect rate in basis points (1 bps = 0.01%)
+  readings: Vector<12, Uint<16>>, // one temperature sample per interval
+  intervalMinutes: Uint<16>,      // minutes between samples
+  defectBps: Uint<16>,            // lab-measured defect rate in basis points (1 bps = 0.01%)
+}
+
+// The exact payload an attestor signs (after hashing it with attestationDigest).
+export struct Attestation {
+  domain: Bytes<32>,
+  lotHash: Bytes<32>,
+  supplier: Bytes<32>,            // supplierCommitment of the producing supplier
+  validUntil: Uint<64>,           // unix seconds after which the attestation (and certificate) is stale
+  report: QaReport,
 }
 
 export struct Certificate {
-  qaCommitment: Bytes<32>,      // hiding commitment to the QA report
-  ownerTag: Bytes<32>,          // per-batch tag: unlinkable across batches
-  policyVersion: Uint<64>,      // policy the batch was checked against
+  qaCommitment: Bytes<32>,        // hiding commitment to the QA report
+  ownerTag: Bytes<32>,            // per-lot tag: unlinkable across lots
+  policyVersion: Uint<64>,        // policy the lot was checked against
+  epoch: Uint<64>,                // trust epoch the certificate was issued in
+  validUntil: Uint<64>,           // attested expiry (unix seconds)
   status: CertStatus,
 }
 
 // ---------------------------------------------------------------- public ledger
 
 export ledger regulator: Bytes<32>;
+export ledger pendingRegulator: Bytes<32>;
+export ledger handoverOpen: Boolean;
+
 export ledger maxExcursionMinutes: Uint<16>;
 export ledger maxDefectBps: Uint<16>;
+export ledger minTempDeci: Uint<16>;
+export ledger maxTempDeci: Uint<16>;
+export ledger minSuppliers: Uint<16>;
 export ledger policyVersion: Counter;
+
+export ledger epoch: Counter;
+export ledger minAcceptedEpoch: Uint<64>;
+
 export ledger approvedSuppliers: HistoricMerkleTree<10, Bytes<32>>;
 export ledger supplierCount: Counter;
-export ledger certificates: Map<Bytes<32>, Certificate>;
+export ledger approvedAttestors: HistoricMerkleTree<6, Bytes<32>>;
+export ledger attestorCount: Counter;
+
+export ledger certificates: Map<Bytes<32>, Certificate>;   // key: lotHash
 export ledger certifiedCount: Counter;
 export ledger disclosedReports: Map<Bytes<32>, QaReport>;
 
@@ -51,19 +91,37 @@ export ledger disclosedReports: Map<Bytes<32>, QaReport>;
 witness regulatorSecretKey(): Bytes<32>;
 witness supplierSecretKey(): Bytes<32>;
 witness supplierMembershipPath(commitment: Bytes<32>): MerkleTreePath<10, Bytes<32>>;
-witness batchQaReport(batchId: Bytes<32>): QaReport;
-witness batchSalt(batchId: Bytes<32>): Bytes<32>;
+witness attestorMembershipPath(commitment: Bytes<32>): MerkleTreePath<6, Bytes<32>>;
+witness lotReport(lotHash: Bytes<32>): QaReport;
+witness lotSalt(lotHash: Bytes<32>): Bytes<32>;
+witness lotValidUntil(lotHash: Bytes<32>): Uint<64>;
+witness lotAttestorKey(lotHash: Bytes<32>): Secp256r1Point;
+witness lotAttestorSignature(lotHash: Bytes<32>): Secp256r1EcdsaSignature;
+witness newRegulatorSecretKey(): Bytes<32>;
 
 // ---------------------------------------------------------------- constructor
 
-constructor(maxExcursion: Uint<16>, maxDefect: Uint<16>) {
+constructor(
+  maxExcursion: Uint<16>,
+  maxDefect: Uint<16>,
+  minTemp: Uint<16>,
+  maxTemp: Uint<16>,
+  minSupplierSet: Uint<16>
+) {
   regulator = disclose(regulatorPublicKey(regulatorSecretKey()));
+  pendingRegulator = disclose(regulatorPublicKey(regulatorSecretKey()));
+  handoverOpen = false;
   maxExcursionMinutes = disclose(maxExcursion);
   maxDefectBps = disclose(maxDefect);
+  minTempDeci = disclose(minTemp);
+  maxTempDeci = disclose(maxTemp);
+  minSuppliers = disclose(minSupplierSet);
+  minAcceptedEpoch = 1;
   policyVersion.increment(1);
+  epoch.increment(1);
 }
 
-// ---------------------------------------------------------------- pure helpers
+// ---------------------------------------------------------------- pure helpers (identical on and off chain)
 
 export pure circuit regulatorPublicKey(sk: Bytes<32>): Bytes<32> {
   return persistentHash<Vector<2, Bytes<32>>>([pad(32, "sourceseal:regulator:pk"), sk]);
@@ -73,12 +131,52 @@ export pure circuit supplierCommitment(sk: Bytes<32>): Bytes<32> {
   return persistentHash<Vector<2, Bytes<32>>>([pad(32, "sourceseal:supplier:cm"), sk]);
 }
 
-export pure circuit ownerTag(sk: Bytes<32>, batchId: Bytes<32>): Bytes<32> {
-  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "sourceseal:owner:tag"), sk, batchId]);
+export pure circuit attestorCommitment(pk: Secp256r1Point): Bytes<32> {
+  return persistentHash<Secp256r1Point>(pk);
+}
+
+// The lot hash is how buyers look a physical lot up: hash of its public lot reference
+// (for example a GS1 GTIN + lot number string padded to 32 bytes).
+export pure circuit lotHashOf(batchRef: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "sourceseal:lot"), batchRef]);
+}
+
+export pure circuit ownerTag(sk: Bytes<32>, lotHash: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([pad(32, "sourceseal:owner:tag"), sk, lotHash]);
 }
 
 export pure circuit qaCommitment(report: QaReport, salt: Bytes<32>): Bytes<32> {
   return persistentCommit<QaReport>(report, salt);
+}
+
+export pure circuit attestationDigest(
+  lotHash: Bytes<32>,
+  supplier: Bytes<32>,
+  validUntil: Uint<64>,
+  report: QaReport
+): Bytes<32> {
+  return persistentHash<Attestation>(Attestation {
+    domain: pad(32, "sourceseal:attestation:v2"),
+    lotHash: lotHash,
+    supplier: supplier,
+    validUntil: validUntil,
+    report: report
+  });
+}
+
+circuit outside(r: Uint<16>, lo: Uint<16>, hi: Uint<16>): Uint<16> {
+  return (r < lo || r > hi) ? 1 : 0;
+}
+
+// Number of samples outside [lo, hi], times the sampling interval = minutes out of range.
+// Computed INSIDE the circuit from the attested readings; nobody can assert a number.
+export pure circuit excursionMinutes(report: QaReport, lo: Uint<16>, hi: Uint<16>): Uint<32> {
+  const r = report.readings;
+  const n = outside(r[0], lo, hi) + outside(r[1], lo, hi) + outside(r[2], lo, hi)
+          + outside(r[3], lo, hi) + outside(r[4], lo, hi) + outside(r[5], lo, hi)
+          + outside(r[6], lo, hi) + outside(r[7], lo, hi) + outside(r[8], lo, hi)
+          + outside(r[9], lo, hi) + outside(r[10], lo, hi) + outside(r[11], lo, hi);
+  return (n * report.intervalMinutes) as Uint<32>;
 }
 
 circuit assertRegulator(): [] {
@@ -87,85 +185,164 @@ circuit assertRegulator(): [] {
 
 // ---------------------------------------------------------------- regulator circuits
 
-// Approve a supplier. The regulator only ever sees the supplier's commitment,
-// which is delivered off-chain after KYC/audit; the tree stores no identity.
+// Approve a supplier by commitment only; the regulator learns identity off-chain (audit), the chain never does.
 export circuit approveSupplier(commitment: Bytes<32>): [] {
   assertRegulator();
   approvedSuppliers.insert(disclose(commitment));
   supplierCount.increment(1);
 }
 
-// Tighten or relax the public QA policy. New certificates record the version.
-export circuit updatePolicy(maxExcursion: Uint<16>, maxDefect: Uint<16>): [] {
+// Approve an accredited attestor (data-logger operator or QA lab) by the commitment of its P-256 key.
+export circuit approveAttestor(commitment: Bytes<32>): [] {
   assertRegulator();
+  approvedAttestors.insert(disclose(commitment));
+  attestorCount.increment(1);
+}
+
+export circuit updatePolicy(
+  maxExcursion: Uint<16>,
+  maxDefect: Uint<16>,
+  minTemp: Uint<16>,
+  maxTemp: Uint<16>,
+  minSupplierSet: Uint<16>
+): [] {
+  assertRegulator();
+  assert(disclose(minTemp) <= disclose(maxTemp), "SourceSeal: temperature band is empty");
   maxExcursionMinutes = disclose(maxExcursion);
   maxDefectBps = disclose(maxDefect);
+  minTempDeci = disclose(minTemp);
+  maxTempDeci = disclose(maxTemp);
+  minSuppliers = disclose(minSupplierSet);
   policyVersion.increment(1);
 }
 
-// Product recall: the regulator can mark a certificate as recalled without
-// learning who produced it.
-export circuit recallBatch(batchId: Bytes<32>): [] {
+// Revocation, part 1. The approved-supplier tree is append-only, so a supplier is revoked by starting a
+// new epoch: the tree is emptied and the regulator re-approves everyone EXCEPT the revoked supplier.
+// If invalidatePast is true, every certificate issued before this epoch stops verifying as well.
+export circuit rotateSupplierSet(invalidatePast: Boolean): [] {
   assertRegulator();
-  const id = disclose(batchId);
-  assert(certificates.member(id), "SourceSeal: unknown batch");
-  const cert = certificates.lookup(id);
-  certificates.insert(id, Certificate {
+  approvedSuppliers.resetToDefault();
+  supplierCount.resetToDefault();
+  epoch.increment(1);
+  if (disclose(invalidatePast)) {
+    minAcceptedEpoch = epoch.read();
+  }
+}
+
+// Revocation, part 2: a compromised attestor key is removed the same way.
+export circuit rotateAttestorSet(invalidatePast: Boolean): [] {
+  assertRegulator();
+  approvedAttestors.resetToDefault();
+  attestorCount.resetToDefault();
+  epoch.increment(1);
+  if (disclose(invalidatePast)) {
+    minAcceptedEpoch = epoch.read();
+  }
+}
+
+// Two-step regulator handover: the current regulator names a successor, the successor proves it holds
+// the key. A typo in the proposal can never lock the contract.
+export circuit proposeRegulator(): [] {
+  assertRegulator();
+  pendingRegulator = disclose(regulatorPublicKey(newRegulatorSecretKey()));
+  handoverOpen = true;
+}
+
+export circuit acceptRegulator(): [] {
+  assert(handoverOpen, "SourceSeal: no handover in progress");
+  assert(pendingRegulator == regulatorPublicKey(regulatorSecretKey()), "SourceSeal: caller is not the proposed regulator");
+  regulator = pendingRegulator;
+  handoverOpen = false;
+}
+
+// Product recall by public lot reference; the regulator never learns who produced the lot.
+export circuit recallBatch(batchRef: Bytes<32>): [] {
+  assertRegulator();
+  const lot = disclose(lotHashOf(batchRef));
+  assert(certificates.member(lot), "SourceSeal: unknown batch");
+  const cert = certificates.lookup(lot);
+  certificates.insert(lot, Certificate {
     qaCommitment: cert.qaCommitment,
     ownerTag: cert.ownerTag,
     policyVersion: cert.policyVersion,
+    epoch: cert.epoch,
+    validUntil: cert.validUntil,
     status: CertStatus.recalled
   });
 }
 
 // ---------------------------------------------------------------- supplier circuits
 
-// Certify a batch: ZK proof of approved-supplier membership + policy compliance.
-export circuit certifyBatch(batchId: Bytes<32>): [] {
-  const id = disclose(batchId);
-  assert(!certificates.member(id), "SourceSeal: batch already certified");
+// Certify a lot. Everything below is proved in zero knowledge.
+export circuit certifyBatch(batchRef: Bytes<32>): [] {
+  const lot = disclose(lotHashOf(batchRef));
+  assert(!certificates.member(lot), "SourceSeal: lot already certified");
+  assert(supplierCount.read() >= minSuppliers, "SourceSeal: approved supplier set is too small to hide anyone");
 
+  // (1) the caller is an approved supplier (identity stays hidden)
   const sk = supplierSecretKey();
   const cm = supplierCommitment(sk);
-  const path = supplierMembershipPath(cm);
-  assert(path.leaf == cm, "SourceSeal: membership path does not match supplier");
-  assert(approvedSuppliers.checkRoot(disclose(merkleTreePathRoot<10, Bytes<32>>(path))),
+  const spath = supplierMembershipPath(cm);
+  assert(spath.leaf == cm, "SourceSeal: membership path does not match supplier");
+  assert(approvedSuppliers.checkRoot(disclose(merkleTreePathRoot<10, Bytes<32>>(spath))),
          "SourceSeal: supplier is not approved");
 
-  const report = batchQaReport(id);
-  assert(report.excursionMinutes <= maxExcursionMinutes, "SourceSeal: cold-chain excursion exceeds policy");
+  // (2) an approved attestor signed THIS lot's report for THIS supplier
+  const report = lotReport(lot);
+  const validUntil = disclose(lotValidUntil(lot));
+  const apk = lotAttestorKey(lot);
+  const acm = attestorCommitment(apk);
+  const apath = attestorMembershipPath(acm);
+  assert(apath.leaf == acm, "SourceSeal: attestor path does not match key");
+  assert(approvedAttestors.checkRoot(disclose(merkleTreePathRoot<6, Bytes<32>>(apath))),
+         "SourceSeal: attestor is not approved");
+  const digest = attestationDigest(lot, cm, validUntil, report);
+  assert(secp256r1EcdsaVerify(digest, lotAttestorSignature(lot), apk),
+         "SourceSeal: attestor signature is invalid");
+
+  // (3) the attested report is fresh and satisfies the public policy
+  assert(blockTimeLt(validUntil), "SourceSeal: attestation has expired");
+  assert(excursionMinutes(report, minTempDeci, maxTempDeci) <= maxExcursionMinutes,
+         "SourceSeal: cold-chain excursion exceeds policy");
   assert(report.defectBps <= maxDefectBps, "SourceSeal: defect rate exceeds policy");
 
-  certificates.insert(id, Certificate {
-    qaCommitment: disclose(qaCommitment(report, batchSalt(id))),
-    ownerTag: disclose(ownerTag(sk, id)),
+  certificates.insert(lot, Certificate {
+    qaCommitment: disclose(qaCommitment(report, lotSalt(lot))),
+    ownerTag: disclose(ownerTag(sk, lot)),
     policyVersion: policyVersion.read(),
+    epoch: epoch.read(),
+    validUntil: validUntil,
     status: CertStatus.active
   });
   certifiedCount.increment(1);
 }
 
-// Selective disclosure: the producing supplier (and only it) can choose to
-// publish the raw QA report of one batch, e.g. for an incident investigation.
-// The circuit proves the report matches the commitment stored at certification.
-export circuit discloseBatchReport(batchId: Bytes<32>): [] {
-  const id = disclose(batchId);
-  assert(certificates.member(id), "SourceSeal: unknown batch");
-  const cert = certificates.lookup(id);
+// Selective disclosure: the producing supplier (and only it) may publish one lot's raw report.
+export circuit discloseBatchReport(batchRef: Bytes<32>): [] {
+  const lot = disclose(lotHashOf(batchRef));
+  assert(certificates.member(lot), "SourceSeal: unknown batch");
+  const cert = certificates.lookup(lot);
   const sk = supplierSecretKey();
-  assert(cert.ownerTag == ownerTag(sk, id), "SourceSeal: caller did not certify this batch");
-  const report = batchQaReport(id);
-  assert(cert.qaCommitment == qaCommitment(report, batchSalt(id)), "SourceSeal: report does not match commitment");
-  disclosedReports.insert(id, disclose(report));
+  assert(cert.ownerTag == ownerTag(sk, lot), "SourceSeal: caller did not certify this batch");
+  const report = lotReport(lot);
+  assert(cert.qaCommitment == qaCommitment(report, lotSalt(lot)), "SourceSeal: report does not match commitment");
+  disclosedReports.insert(lot, disclose(report));
 }
 
 // ---------------------------------------------------------------- buyer / verifier
 
-// Anyone (e.g. a buyer or customs) can check a batch on-chain.
-export circuit isCertified(batchId: Bytes<32>): Boolean {
-  const id = disclose(batchId);
-  if (!certificates.member(id)) {
+// True only if the lot has an ACTIVE certificate that has not expired and was issued in a trusted epoch.
+export circuit isCertified(batchRef: Bytes<32>): Boolean {
+  const lot = disclose(lotHashOf(batchRef));
+  if (!certificates.member(lot)) {
     return false;
   }
-  return certificates.lookup(id).status == CertStatus.active;
+  const cert = certificates.lookup(lot);
+  if (cert.status != CertStatus.active) {
+    return false;
+  }
+  if (cert.epoch < minAcceptedEpoch) {
+    return false;
+  }
+  return blockTimeLt(cert.validUntil);
 }

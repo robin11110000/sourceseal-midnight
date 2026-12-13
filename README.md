@@ -1,164 +1,160 @@
-# 🔏 SourceSeal: private supply-chain certification on Midnight
+# 🔏 SourceSeal: hardware-attested, private supply-chain certification on Midnight
 
-> Prove a production batch came from an **audited, approved supplier** and passed **cold-chain and QA thresholds**, without revealing **which supplier** made it or the **raw QA data**.
+Prove a vaccine or food lot came from an **audited supplier** and that an **accredited cold-chain data logger signed** a temperature record that stayed in range, **without revealing who the supplier is or the readings**.
 
-![Compact 0.36.1](https://img.shields.io/badge/compactc-0.36.1-4f46e5) ![language 0.28.0](https://img.shields.io/badge/language-0.28.0-4f46e5) ![compact--runtime 0.21.0](https://img.shields.io/badge/compact--runtime-0.21.0-4f46e5) ![tests 19 passing](https://img.shields.io/badge/tests-19%20passing-047857) ![license Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
-
-Submission for **AKINDO × Midnight: Build Privacy-First Apps on Midnight (Wave 3)** · Track: supply chain / manufacturing.
+Built for AKINDO × Midnight *Build Privacy-First Apps on Midnight* · track: supply chain / manufacturing · licence Apache-2.0 · `#midnightntwrk`
 
 | | |
 |---|---|
-| 📄 Contract | [`contract/src/sourceseal.compact`](contract/src/sourceseal.compact) |
-| 🧪 Tests | [`contract/src/test/sourceseal.test.ts`](contract/src/test/sourceseal.test.ts) (19 tests against the **compiled** circuits) |
-| 🖥️ Live demo | **[sourceseal-midnight.vercel.app](https://sourceseal-midnight.vercel.app)**: runs the compiled contract **in your browser** (WebAssembly) · source in [`web/`](web) |
-| 📊 Slide deck | [`docs/SourceSeal-deck.pdf`](docs/SourceSeal-deck.pdf) |
-| 🎥 Demo video | _link added at submission_ |
+| 📄 Contract | [`contract/src/sourceseal.compact`](contract/src/sourceseal.compact): 11 proof circuits, compiler 0.36.1 |
+| 🧪 Tests | 45 tests on the compiled circuits (43 scenario + 2 property-based), 17/17 asserts attacked, 3 browser end-to-end tests ([output](docs/test-output.txt)) |
+| 🛡️ Threat model | [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): guarantees, each mapped to its circuit check and the test that attacks it |
+| 🖥️ Live demo | [sourceseal-midnight.vercel.app](https://sourceseal-midnight.vercel.app): compiled contract in your browser + live read of Midnight Preview |
+| 🔗 On-chain | Preview contract `4b37d66a…fe02` (v1, 6 txs); v2 lifecycle via `npm run deploy:preview` ([status](#on-chain-status)) |
+| 📊 Deck · 🎥 video | [`docs/SourceSeal-deck.pdf`](docs/SourceSeal-deck.pdf) · [`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md) |
+| 🔄 What changed | [`docs/CHANGES.md`](docs/CHANGES.md): v1 (Wave 3 submission) → v2 |
 
----
-
-## ⏱️ 60-second judge path
+## ⏱️ Verify it yourself in 2 minutes
 
 ```bash
-git clone <this repo> && cd sourceseal-midnight
-npm --prefix contract install      # installs @midnight-ntwrk/compact-runtime 0.21.0 + vitest
-npm run compile                    # compact compile → 6 ZK circuits (needs the `compact` CLI, compiler 0.36.1)
-npm test                           # 19 tests, ~3 s
-npm run install:web && npm run demo   # http://localhost:8787
+git clone https://github.com/robin11110000/sourceseal-midnight && cd sourceseal-midnight
+npm --prefix contract install
+npm test                     # 45 tests against the COMPILED circuits (~12 s)
+npm run check:asserts        # every assert in the contract is triggered by a test
+npm run verify:preview       # reads the live contract from Midnight Preview's public indexer (no wallet)
+npm run install:web && npm run demo   # http://localhost:8787 → click "▶ 60-second guided tour"
 ```
 
-The compiled JS/ZKIR output (`contract/src/managed/sourceseal/{contract,zkir,compiler}`) is committed, so `npm test` and the demo work **without** the Compact toolchain. Only the large prover keys are git-ignored. CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) installs compiler 0.36.1, compiles from source, typechecks and runs the tests on every push.
-
----
+The compiled output (`contract/src/managed/sourceseal/{contract,zkir,compiler}`) is committed, so tests and the demo run without the Compact toolchain. To rebuild from source: `npm run compile` (compiler 0.36.1). CI recompiles and fails if the committed output differs; the compiler is byte-for-byte deterministic, including verifier-key hashes.
 
 ## The problem
 
-Pharma, vaccine and food buyers (and customs) must verify that every batch:
+Pharma, vaccine and food buyers (and customs) must check, for every lot, that it **(1)** comes from a manufacturer that passed a GMP/GDP audit and **(2)** stayed within its cold-chain range and passed QA.
 
-1. comes from a manufacturer that passed a GMP/GDP audit, and
-2. stayed within its cold-chain range and passed defect thresholds.
+Today that means either sharing supplier identities and raw sensor logs (which exposes sourcing and quality data to competitors), or trusting PDF certificates that are easy to forge and hard to recall. Shared traceability ledgers stall because nobody wants to publish their supplier list.
 
-Today that means **sharing supplier identities** (which exposes sourcing strategy to competitors) and **raw sensor and QA logs** (commercially sensitive), or trusting **PDF certificates** that are easy to forge and hard to recall. Shared traceability ledgers stall because nobody wants to put their supplier list on them.
+## How SourceSeal works
 
-## The solution
+![overview](docs/screenshots/v2-01-overview.jpg)
 
-| Step | Actor | What happens | What becomes public |
+| # | Actor | Action | What becomes public |
 |---|---|---|---|
-| 1 | Regulator / certification body | Audits a supplier off-chain, then calls `approveSupplier(commitment)`. The commitment is `H("sourceseal:supplier:cm", supplierSecretKey)`. | An opaque leaf in a `HistoricMerkleTree`. **No name.** |
-| 2 | Supplier | Records QA data (excursion minutes, defect bps) in **private state**. | Nothing |
-| 3 | Supplier | `certifyBatch(batchId)`: a ZK proof of (a) Merkle membership of its commitment, (b) `excursion ≤ policy`, (c) `defects ≤ policy`. | Batch id, a hiding **QA commitment**, a per-batch **owner tag** (unlinkable across batches), policy version |
-| 4 | Buyer / customs | `isCertified(batchId)` | Nothing new |
-| 5 | Supplier (optional) | `discloseBatchReport(batchId)`: **selective disclosure** of one batch's raw report, proven to open the stored commitment, callable only by the producer. | That one report |
-| 6 | Regulator | `recallBatch(batchId)`: marks a certificate recalled **without learning who produced it**. The producer can still self-identify via its owner tag. | `recalled` status |
+| 1 | Regulator / certification body | Audits a supplier off-chain, then `approveSupplier(commitment)` | An opaque Merkle leaf. No name. |
+| 2 | Regulator | Accredits a data logger or QA lab: `approveAttestor(commitment of its P-256 key)` | An opaque Merkle leaf |
+| 3 | **Attestor** (logger / lab), off-chain | Signs `attestationDigest(lotHash, supplierCommitment, validUntil, report)` with **ECDSA P-256**, the curve used by common hardware secure elements | Nothing |
+| 4 | Supplier | `certifyBatch(lotRef)`: one ZK proof, see below | lot hash, hiding QA commitment, unlinkable owner tag, policy version, epoch, expiry |
+| 5 | Buyer / customs | `isCertified(lotRef)`: active, not expired, not from a revoked epoch | Nothing new |
+| 6 | Supplier (optional) | `discloseBatchReport(lotRef)`: publish one lot's report, proven to open the stored commitment | That one report |
+| 7 | Regulator | `recallBatch`, `rotateSupplierSet`, `rotateAttestorSet`, `updatePolicy`, two-step `proposeRegulator`/`acceptRegulator` | status / epoch / policy |
 
-![demo](docs/screenshots/01-roles-and-verify.jpg)
-![ledger vs private state](docs/screenshots/02-ledger-private-rejections.jpg)
+**What `certifyBatch` proves in zero knowledge:**
+1. *The caller is an approved supplier.* It shows Merkle membership of `H(secretKey)` against the supplier tree; the leaf index never leaves the machine.
+2. *An accredited attestor signed this exact lot's report for this exact supplier.* It shows Merkle membership of the attestor key, plus **`secp256r1EcdsaVerify` inside the circuit**. Editing a reading, extending the expiry, replaying another lot's signature or stealing another supplier's attestation all break the signature.
+3. *The report satisfies the public policy.* **Minutes out of range are computed in-circuit** from the 12-sample temperature series (`count(sample ∉ [min,max]) × interval`); defects are checked against the defect limit; and `blockTimeLt(validUntil)` checks the report hasn't expired.
+4. *Anonymity.* The approved set has at least `minSuppliers` members, so a proof never hides inside a set of one.
 
----
-
-## Midnight integration and the dual-ledger model
+### Midnight integration and the dual-ledger model
 
 ```
-            PRIVATE (each party's machine)                     PUBLIC (contract ledger)
- ┌───────────────────────────────────────────┐      ┌────────────────────────────────────────┐
- │ regulatorSecretKey                         │      │ regulator          : Bytes<32>  (hash)  │
- │ supplierSecretKey                          │ ZK   │ maxExcursionMinutes, maxDefectBps       │
- │ batches[batchId] = { QaReport, salt }      │─────▶│ policyVersion      : Counter            │
- │ Merkle path (computed from public tree)    │proof │ approvedSuppliers  : HistoricMerkleTree │
- └───────────────────────────────────────────┘      │ certificates       : Map<batch, Cert>   │
-             ▲  witnesses (witnesses.ts)            │ disclosedReports   : Map<batch, Qa>     │
-             └──────────────────────────────────────│ supplierCount, certifiedCount           │
-                                                     └────────────────────────────────────────┘
+ PRIVATE (each party's machine)                         PUBLIC (contract ledger)
+ ┌──────────────────────────────────────────┐          ┌────────────────────────────────────────────┐
+ │ supplierSecretKey / regulatorSecretKey   │          │ regulator (key hash), pendingRegulator     │
+ │ lots[lotHash] = { report (12 samples,    │   ZK     │ policy: min/max °C, max minutes, max bps,  │
+ │   interval, defects), salt, validUntil,  │ ───────▶ │   minSuppliers, policyVersion              │
+ │   attestorKey (P-256), ECDSA signature } │  proof   │ epoch, minAcceptedEpoch                    │
+ │ Merkle paths (computed from public trees)│          │ approvedSuppliers : HistoricMerkleTree<10> │
+ └──────────────────────────────────────────┘          │ approvedAttestors : HistoricMerkleTree<6>  │
+        ▲ witnesses.ts (10 witnesses)                   │ certificates : Map<lotHash, Certificate>   │
+        │                                               │ disclosedReports, counters                 │
+ Attestor (off-chain): P-256 key in hardware,           └────────────────────────────────────────────┘
+ signs (lot, supplier, expiry, report) — attestor.ts
 ```
 
-- **Witnesses** ([`contract/src/witnesses.ts`](contract/src/witnesses.ts)) feed private inputs: secret keys, QA reports, salts and the Merkle path. The path is computed locally with `findPathForLeaf`, so the leaf index (i.e. *which* supplier) never leaves the machine.
-- **Every** ledger write of witness-derived data goes through an explicit `disclose()`. The compiler enforces this, so the privacy boundary is readable straight from the source.
-- **`HistoricMerkleTree` + `checkRoot`** let a supplier prove membership against any past root. Approving new suppliers does not invalidate proofs built a moment earlier.
-- **`persistentCommit`** gives a hiding commitment for QA data. The same report with a different salt yields a different commitment.
-- **Domain-separated `persistentHash`** for keys, commitments and owner tags (`sourceseal:regulator:pk`, `sourceseal:supplier:cm`, `sourceseal:owner:tag`).
+* Every ledger write of witness-derived data goes through an explicit `disclose()`; the compiler enforces it, so the privacy boundary is readable from the source.
+* `HistoricMerkleTree.checkRoot` lets a proof use any past root, so approvals don't race in-flight proofs. Revocation (`resetToDefault()` plus a new epoch) clears the history too, which the test *revoked supplier holding a STALE pre-rotation Merkle path* checks.
+* `persistentCommit` gives hiding QA commitments; `persistentHash` keys, tags and lot hashes are domain-separated.
 
-### Circuits (compiled by compactc 0.36.1)
+### Circuits
 
-| Circuit | Kind | Guards |
+| Circuit | Guards | Prover key |
 |---|---|---|
-| `approveSupplier(commitment)` | proof | caller knows regulator secret |
-| `updatePolicy(maxExcursion, maxDefect)` | proof | regulator only; bumps `policyVersion` |
-| `certifyBatch(batchId)` | proof | not certified yet · `path.leaf == commitment(sk)` · `checkRoot(root(path))` · excursion ≤ policy · defects ≤ policy |
-| `discloseBatchReport(batchId)` | proof | exists · `ownerTag(sk, batchId)` matches · report+salt opens `qaCommitment` |
-| `recallBatch(batchId)` | proof | regulator only · batch exists |
-| `isCertified(batchId)` | proof | read-only status |
-| `regulatorPublicKey`, `supplierCommitment`, `ownerTag`, `qaCommitment` | pure | used identically on and off chain |
+| `certifyBatch(lotRef)` | not certified · anonymity set ≥ minSuppliers · supplier membership · attestor membership · **ECDSA P-256 verify** · not expired · computed excursion ≤ policy · defects ≤ policy | **229 MB** |
+| `discloseBatchReport(lotRef)` | exists · owner tag matches · report opens the commitment | 22 MB |
+| `approveSupplier`, `approveAttestor`, `updatePolicy`, `recallBatch`, `rotateSupplierSet`, `rotateAttestorSet`, `proposeRegulator`, `acceptRegulator`, `isCertified` | regulator / proposed-successor key; band not empty; lot exists | 11 MB each |
 
-### Privacy boundary
-
-| Never leaves the owner | Public by design |
-|---|---|
-| supplier & regulator secret keys | regulator key **hash** |
-| which leaf of the tree a supplier is | tree root and leaf count |
-| raw excursion minutes & defect bps | QA **commitment** |
-| commitment salts | per-batch owner tag (unlinkable) |
-| the list of batches a supplier produced | policy version, status, explicitly disclosed reports |
-
----
+The 229 MB key is the cost of verifying a P-256 signature in-circuit; `certifyBatch` needs a proof server (local Docker or hosted). That is fine for a supplier back office, but not practical in a browser today.
 
 ## Quality assurance
 
-`npm test` runs **19 Vitest tests** that execute the **compiled** contract (`contract/src/managed/sourceseal/contract/index.js`) through `@midnight-ntwrk/compact-runtime`, via a reusable [`SourceSealSimulator`](contract/src/simulator.ts) that keeps a separate private state per actor and one shared public ledger.
+`npm test` executes the compiled contract (`contract/src/managed/sourceseal/contract/index.js`) through `@midnight-ntwrk/compact-runtime`, using a multi-actor simulator with a separate private state per actor, one shared public ledger, and a controllable block clock.
 
-| Area | Tests |
+| Suite | What it covers |
 |---|---|
-| Deployment & policy | regulator key and policy stored · non-regulator cannot approve or change policy · version bump |
-| Certification | happy path · unapproved supplier rejected · excursion over limit rejected · defect rate over limit rejected · failing batch passes after policy change (version recorded) · no double certification (same or other supplier) · supplier approved later can still prove (historic roots) |
-| Privacy | owner tags unlinkable across batches · **full public-state scan** finds no secret key bytes or raw QA values · commitments are hiding |
-| Selective disclosure & recall | producer can disclose · other supplier cannot · producer cannot disclose a *different* report than committed · recall by regulator only · unknown batch rejected |
-| **Malicious clients** | forged Merkle path (real siblings, fake leaf) rejected **by the circuit** · stolen path of another supplier rejected · lying QA witness still constrained by the in-circuit policy check |
+| Access control | every regulator-only circuit rejects an impostor; suppliers can't act as regulator; empty temperature band refused |
+| Certification & policy | happy path; computed excursion (60 min rejected, exactly 30 min accepted); freezing; defects; policy change and versioning; no double certification |
+| Hardware attestation | unaccredited attestor; forged and stolen attestor paths; tampered readings / defects / expiry; random signature; key–signature mismatch; **anti-squatting**; cross-lot replay |
+| Expiry | expired attestation refused; certificate stops verifying after `validUntil` |
+| Revocation | revoked supplier refused; **stale pre-rotation path refused**; `invalidatePast`; attestor key rotation |
+| Regulator handover | propose/accept; old key loses power; wrong key / no proposal refused |
+| Disclosure & recall | only the producer discloses; only the original report; recall; recall can't be washed by re-certifying |
+| Privacy | walks the **entire** public state; no secret key, attestor key, signature, salt or undisclosed reading appears; a positive control proves the scanner works; owner tags unlinkable; commitments hiding |
+| Malicious clients | forged Merkle paths and stolen paths rejected by the circuit, not by client code |
+| Property-based (fast-check) | in-circuit excursion = independent reference model on 500 random reports; `certifyBatch` accepts **iff** the reference model says compliant (40 full circuit runs) |
+| Browser e2e (Playwright) | guided tour: both attacks rejected *by the signature check*; policy and expiry; rendered public ledger contains no supplier names; live Preview read |
 
-The malicious-client tests replace the honest witnesses with adversarial ones. This shows the guarantees come from the **circuit constraints**, not from the honest client code.
+Also: `npm run check:asserts` (17/17 asserts triggered by a test) and `npm run test:coverage` (100% of lines in `attestor.ts`, `simulator.ts`, `witnesses.ts`). CI runs all of it on every push.
 
----
+## Web demo
 
-## Web demo (live on Vercel · `npm run demo` locally)
+[sourceseal-midnight.vercel.app](https://sourceseal-midnight.vercel.app) has four roles (regulator · data logger · supplier · buyer). Every button executes a compiled Compact circuit in the browser via the WebAssembly runtime, and attestor signatures are real P-256 signatures. Click **▶ 60-second guided tour** to see certification, two attacks rejected by the circuit, a policy failure, an unaccredited logger and expiry.
 
-A three-role UI (regulator · supplier · buyer) in [`web/`](web). There is no backend: [`web/src/engine.ts`](web/src/engine.ts) loads the **compiled** contract and `@midnight-ntwrk/compact-runtime`'s WebAssembly build, so every button executes a Compact circuit **in the visitor's browser**. The page shows the **public ledger** and **each supplier's private state** side by side, plus a circuit activity log listing exactly what each transaction disclosed.
+The **🛰️ Live on Midnight Preview** card queries Midnight's public Preview indexer **from the browser**, deserializes the on-chain `ContractState` with `compact-runtime`, and decodes it with the compiled contract's own `ledger()`. Buyers can verify a lot against the real chain with no wallet and no backend.
 
-Try: approve *Nordic Vaccines AB* → record QA (12 min / 20 bps) → **Certify** → verify as buyer ✅. Then try certifying as *Shadow Pharma Ltd (not audited)* ⛔, or a batch with 95 excursion minutes ⛔.
+## On-chain status
 
----
+* **v1** (the Wave 3 submission) is deployed on Midnight Preview at `4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02`. It has a 6-transaction lifecycle with real proofs (tx hashes and blocks are in [`deployments/preview.json`](deployments/preview.json)). Note that this deployment has **one** approved supplier, so its anonymity set is 1; v2's `minSuppliers` exists to prevent exactly that.
+* **v2**: `npm run deploy:preview` deploys v2 and runs deploy → approveSupplier ×2 → approveAttestor → certifyBatch (in-circuit ECDSA) → disclose → certifyBatch → recall, writing `deployments/preview-v2.json`. The web demo and `verify:preview` switch to v2 automatically when that file exists. It needs a funded Preview wallet (`npm run wallet:preview`) and a local proof server: `docker run -p 6300:6300 midnightntwrk/proof-server:9.0.2`.
 
-## Honest status and known limitations
+## Honest limitations
 
-- ✅ The Compact contract compiles (6 proof circuits, prover/verifier keys generated). It is tested against the compiled output, and the demo runs the compiled contract.
-- ✅ **Deployed and exercised on Midnight Preview** (Preprod's public endpoints were decommissioned). Contract `4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02`; full lifecycle (deploy, approve, certify, disclose, certify, recall) with real ZK proofs from a local proof server. Tx hashes and blocks are in `deployments/preview.json`. Check live state with `cd contract && npm run verify:preview` (no wallet needed).
-- The browser demo runs the same compiled contract locally through `compact-runtime`; the Preview lifecycle is driven by `npm run deploy:preview`. A Lace wallet connector in the UI is on the roadmap.
-- ⚠️ QA values are self-reported by the supplier, so the proof guarantees *policy compliance of the committed data*, not sensor honesty. The roadmap adds **signed data-logger attestations** (the device key signs readings and the circuit verifies the signature).
-- ⚠️ Removing a supplier from the tree is not supported (append-only `HistoricMerkleTree`). Revocation will use a nullifier/epoch scheme.
+See [THREAT_MODEL.md § known leaks](docs/THREAT_MODEL.md#known-leaks-and-residual-risks-not-solved-stated-plainly). In short:
+* Transaction metadata (fee-paying wallet, timing) can link a supplier's lots unless it uses fresh wallets or a shared relayer.
+* The report is a fixed 12-sample series. Production loggers should sign a device-computed summary or a Merkle root of the full log.
+* Revocation is O(remaining suppliers).
+* The regulator is a single key. A threshold or multisig is next.
+* Tests run the compiled circuits in the runtime simulator. Real proofs are exercised by the deploy script.
+* There is no pilot or paying customer yet; [`docs/VALIDATION.md`](docs/VALIDATION.md) lists what has to be learned and how.
 
 ## Roadmap
 
-1. A Lace wallet connector in the UI so the web demo can submit to Preview directly.
-2. IoT data-logger signature verification inside `certifyBatch`.
-3. Supplier revocation (epoch roots) and multi-regulator, per-region policies.
-4. Pilot: one certification body plus 3–5 cold-chain suppliers. Per-certificate fee for issuers; verification is free for buyers.
+1. Logger-computed summaries signed in secure elements (direct integration with a data-logger vendor's export format).
+2. A shared submission relayer so fee payment and timing don't link lots.
+3. Threshold regulator and multi-regulator, per-region policies.
+4. Customer discovery with GDP-certified 3PLs and cold-chain logger vendors, then a pilot with one certification body and 3–5 suppliers. The model is a per-certificate fee for issuers, with free verification for buyers.
 
 ## Market
 
-Target users are certification bodies, contract manufacturers and pharma/food distributors that already run GMP/GDP audits. Batch-level traceability rules (US DSCSA, EU FMD) push for interoperable verification, but shared ledgers stall over supplier confidentiality. That confidentiality is the gap SourceSeal closes.
+Target users are certification bodies, contract manufacturers, GDP-certified logistics providers and pharma/food distributors that already run audits and temperature monitoring. Serialization and traceability rules (US DSCSA, the EU Falsified Medicines Directive) and EU Good Distribution Practice already require lot-level traceability and temperature control. The blocker for shared verification is supplier confidentiality, and that is the gap SourceSeal closes. See [`docs/VALIDATION.md`](docs/VALIDATION.md) for the adoption plan and open questions.
 
 ## Repository layout
 
 ```
 contract/
-  src/sourceseal.compact         Compact contract (Apache-2.0)
-  src/witnesses.ts               private-state witnesses
-  src/simulator.ts               multi-actor simulator over the compiled contract
-  src/test/sourceseal.test.ts    19 tests
-  src/managed/sourceseal/        compiler output (contract JS, ZKIR, contract-info; keys git-ignored)
+  src/sourceseal.compact        Compact contract (11 proof circuits)
+  src/attestor.ts               P-256 attestor: key, digest signing, report encoding
+  src/witnesses.ts              10 private-state witnesses
+  src/simulator.ts              multi-actor simulator with block clock over the compiled contract
+  src/test/                     contract tests, property tests, helpers (state walker)
+  scripts/check-asserts.mjs     fails if any contract assert is untested
+  deploy/                       Preview wallet, deploy (v2 lifecycle), live verifier
+  src/managed/sourceseal/       compiler output (keys git-ignored); sourceseal-v1/ decodes the v1 deployment
 web/
-  index.html, src/engine.ts      three-role browser demo (Vite + compact-runtime WASM), deployed on Vercel
-docs/
-  SourceSeal-deck.pdf, deck.html, screenshots/, VIDEO_SCRIPT.md
-.github/workflows/ci.yml         compile + typecheck + test
+  index.html, src/engine.ts     four-role demo (compiled contract in the browser)
+  src/chain.ts                  live Midnight Preview reader (indexer → ContractState → ledger())
+  e2e/                          Playwright end-to-end tests
+docs/  THREAT_MODEL.md · CHANGES.md · VALIDATION.md · SUBMISSION.md · VIDEO_SCRIPT.md · deck · screenshots
 ```
 
-## License
+## Licence
 
-Apache License 2.0. See [LICENSE](LICENSE). Built on [Midnight](https://midnight.network) with Compact and `@midnight-ntwrk/compact-runtime`. #midnightntwrk
+Apache License 2.0, see [LICENSE](LICENSE). Built on Midnight with Compact, `@midnight-ntwrk/compact-runtime` and `@noble/curves`. #midnightntwrk

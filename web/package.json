@@ -3,17 +3,20 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test --reporter=line"
   },
   "license": "Apache-2.0",
-  "description": "SourceSeal browser demo (runs the compiled Compact contract client-side)",
+  "description": "SourceSeal v2 browser demo (compiled Compact contract client-side) + live Midnight Preview reader",
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "vite": "^8.4.0",
     "vite-plugin-wasm": "^3.6.0"
   },
   "private": true,
   "type": "module",
   "dependencies": {
-    "@midnight-ntwrk/compact-runtime": "^0.21.0"
+    "@midnight-ntwrk/compact-runtime": "^0.21.0",
+    "@noble/curves": "^2.5.0"
   }
 }

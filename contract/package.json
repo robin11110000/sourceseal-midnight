@@ -1,16 +1,17 @@
 {
   "name": "@sourceseal/contract",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "scripts": {
     "compact": "compact compile src/sourceseal.compact src/managed/sourceseal",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "verify:preview": "node deploy/verify-preview.ts",
     "deploy:preview": "node deploy/deploy-preview.ts",
-    "wallet:preview": "node deploy/wallet-info.ts"
+    "wallet:preview": "node deploy/wallet-info.ts",
+    "test:coverage": "vitest run --coverage"
   },
   "license": "Apache-2.0",
-  "description": "SourceSeal Compact contract, witnesses, simulator and tests",
+  "description": "SourceSeal v2 Compact contract, attestor, witnesses, simulator and tests",
   "dependencies": {
     "@midnight-ntwrk/compact-js": "^3.0.2",
     "@midnight-ntwrk/compact-runtime": "^0.21.0",
@@ -27,10 +28,14 @@
     "@midnight-ntwrk/wallet-sdk-hd": "^4.0.0",
     "@midnight-ntwrk/wallet-sdk-shielded": "^4.0.1",
     "@midnight-ntwrk/wallet-sdk-unshielded-wallet": "^4.0.1",
-    "rxjs": "^7.8.2"
+    "@noble/curves": "^2.5.0",
+    "rxjs": "^7.8.2",
+    "sourceseal-midnight": "file:.."
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^3.2.7",
+    "fast-check": "^4.11.0",
     "typescript": "^7.0.2",
     "vitest": "^3.2.7"
   },

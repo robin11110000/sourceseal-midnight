@@ -1,7 +1,9 @@
 name: CI
 on: [push, pull_request]
+
 jobs:
-  compile-and-test:
+  contract:
+    name: Compile, typecheck, test (contract)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,15 +16,43 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install compiler 0.36.1
         run: compact update 0.36.1
-      - name: Compile Compact contract (technical gate)
+      - name: Compile Compact contract incl. prover/verifier keys (technical gate)
         working-directory: contract
         run: compact compile src/sourceseal.compact src/managed/sourceseal
+      - name: Committed compiler output matches the source
+        run: git diff --exit-code -- contract/src/managed/sourceseal/contract contract/src/managed/sourceseal/zkir
       - name: Install dependencies
-        working-directory: contract
-        run: npm ci
-      - name: Typecheck
+        run: |
+          npm --prefix contract ci
+          npm --prefix web ci
+      - name: Typecheck (contract + web)
         working-directory: contract
         run: npx tsc -p tsconfig.json
-      - name: Contract tests (compiled circuits, simulator)
+      - name: Every contract assert is triggered by a test
         working-directory: contract
-        run: npm test
+        run: node scripts/check-asserts.mjs
+      - name: Contract tests with coverage (compiled circuits, simulator, property tests)
+        working-directory: contract
+        run: npx vitest run --coverage
+
+  web:
+    name: Build and end-to-end test (web demo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: |
+          npm --prefix contract ci
+          npm --prefix web ci
+      - name: Build
+        working-directory: web
+        run: npx vite build
+      - name: Install Playwright Chromium
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests (guided tour, privacy of the rendered ledger, live Preview read)
+        working-directory: web
+        run: npx playwright test --reporter=line

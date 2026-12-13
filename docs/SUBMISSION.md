@@ -2,25 +2,53 @@
 
 **Product name:** SourceSeal
 
-**Tagline:** Private supply-chain certification on Midnight. Prove a batch came from an audited supplier and passed cold-chain/QA thresholds, without revealing who made it or the raw QA data.
+**Tagline:** Hardware-attested, private supply-chain certification on Midnight. Prove a lot came from an audited supplier and that an accredited cold-chain logger signed an in-range temperature record, without revealing the supplier or the readings.
 
-**Description**
+## What it does
 
-Pharma, vaccine and food buyers must verify that every batch comes from an audited manufacturer and stayed within its cold chain. Today that requires sharing supplier identities and raw QA logs, or trusting forgeable PDF certificates. SourceSeal replaces both with zero-knowledge batch certificates on Midnight.
+A regulator accredits suppliers and cold-chain data loggers by commitment only. A logger signs each lot's temperature series with an ECDSA P-256 key. The supplier submits one zero-knowledge proof (`certifyBatch`) that:
 
-- A regulator approves suppliers by adding only an opaque commitment to a `HistoricMerkleTree`. No names go on-chain.
-- A supplier's `certifyBatch` proof shows Merkle membership and that its private QA report (cold-chain excursion minutes, defect rate) meets the public, versioned policy.
-- The ledger stores only a hiding QA commitment, an owner tag that can't be linked across batches, and a status.
-- Buyers and customs call `isCertified`. The producer can selectively disclose one batch's report (proven to open the commitment). The regulator can recall a batch without learning who produced it.
+1. it is an approved supplier (Merkle membership, identity hidden);
+2. an accredited logger signed this lot's report for this supplier (ECDSA P-256 verified **inside the circuit**);
+3. the minutes out of range, **computed in-circuit** from the series, and the defect rate meet the public policy, and the attestation has not expired;
+4. the approved set is large enough to hide in (`minSuppliers`).
 
-**Progress in Wave 3 (new project)**
+Buyers and customs verify by lot number, with no wallet, including against the live contract on Midnight Preview straight from the browser. The producer can selectively disclose one lot's report. The regulator can recall a lot, revoke suppliers or loggers (epoch rotation), and hand over its key in two steps.
 
-- Compact contract with 6 proof circuits, compiled with compactc 0.36.1 (language 0.28.0, runtime 0.21.0); witnesses and private state in TypeScript.
-- A reusable multi-actor simulator over the compiled contract (separate private state per actor, one shared public ledger).
-- 19 passing Vitest tests: happy path, policy enforcement, double certification, historic roots, unlinkability, a full public-state privacy scan, selective disclosure, recall, and malicious-client tests with forged Merkle paths and lying witnesses that are rejected by the circuit constraints.
-- A three-role web demo (regulator, supplier, buyer) running the compiled contract, showing the public ledger and private state side by side.
-- CI: installs Compact, compiles, typechecks, and runs the tests.
-- **Deployed to Midnight Preview** (contract `4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02`) with a real on-chain lifecycle: deploy, approveSupplier, certifyBatch, discloseBatchReport, certifyBatch, recallBatch (tx hashes in `deployments/preview.json`; verify with `npm run verify:preview`).
-- Honest scope: self-reported QA values until signed IoT data-logger attestations ship; the browser demo runs the compiled contract locally. Next: attestations, a Lace connector, and a pilot with a cold-chain certification body.
+## The problem it solves
 
-**Links:** Live demo: https://sourceseal-midnight.vercel.app · GitHub repo: https://github.com/robin11110000/sourceseal-midnight · Deck: `docs/SourceSeal-deck.pdf` · Demo video: (YouTube link)
+Buyers of vaccines, pharma and food must verify the supplier and the cold chain of every lot. Today that means exposing supplier identities and raw sensor logs, or trusting forgeable PDF certificates that are hard to recall. Shared ledgers stall because nobody will publish their supplier list.
+
+## Progress / what changed since the previous submission
+
+See `docs/CHANGES.md` for the full table. Each item fixes a weakness of the earlier version:
+
+- **No more self-reported data:** an accredited logger's P-256 signature is verified in-circuit.
+- **Real cold-chain check:** 12-sample series, excursion minutes computed in-circuit.
+- **Anti-squatting:** attestations are bound to lot and producer.
+- **Revocation** of suppliers and loggers by epoch rotation, including stale-path protection.
+- **Expiry** with block time.
+- **Two-step regulator handover.**
+- **Minimum anonymity set.** The previous Preview deployment had one supplier.
+- **Fixed a vacuous privacy test** that serialized a WebAssembly pointer. It is now a full public-state walk with a positive control.
+- **Threat model** (`docs/THREAT_MODEL.md`): 10 guarantees mapped to circuit checks and tests; 10 known leaks stated plainly.
+- **Frontend:** four roles, one-click attacks, revocation, time travel, a 60-second guided tour, and a **live read of the deployed contract from Midnight's public Preview indexer in the browser**.
+- **QA:**
+  - 45 tests on the compiled circuits (43 scenario + 2 property-based with fast-check);
+  - 3 Playwright end-to-end tests;
+  - a CI check that all 17 contract asserts are triggered by a test;
+  - a CI check that the committed compiler output matches the source (the compiler is deterministic);
+  - coverage.
+- 6 → 11 proof circuits (compiler 0.36.1).
+
+## Honest status
+
+- v1 is deployed on Preview (`4b37d66afa378476ac61a40ffdb2146b38bf63f663150b66594ef4b9aefefe02`, 6 txs, `deployments/preview.json`). The v2 lifecycle script is `npm run deploy:preview`. *(Update this line with the v2 address once deployed.)*
+- `certifyBatch` has a 229 MB prover key because of in-circuit ECDSA, so it needs a proof server.
+- There's no pilot or customer yet. `docs/VALIDATION.md` holds the discovery plan and the riskiest assumptions.
+
+## Technologies
+
+Compact (compiler 0.36.1), Midnight compact-runtime and midnight-js, ECDSA P-256 (`@noble/curves`), TypeScript, Vitest + fast-check, Playwright, Vite + WebAssembly, Docker proof server, GitHub Actions, Vercel.
+
+**Links:** Live demo https://sourceseal-midnight.vercel.app · GitHub https://github.com/robin11110000/sourceseal-midnight · Deck `docs/SourceSeal-deck.pdf` · Demo video: (YouTube link)

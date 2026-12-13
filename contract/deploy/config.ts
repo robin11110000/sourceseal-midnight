@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CONTRACT_ROOT = path.resolve(here, '..');
 export const ZK_ASSETS_DIR = path.resolve(CONTRACT_ROOT, 'src/managed/sourceseal');
-export const DEPLOYMENT_FILE = path.resolve(CONTRACT_ROOT, '..', 'deployments', 'preview.json');
+/** v1 deployment (Wave 3 submission). Kept for reference and decoded by the live web panel. */
+export const DEPLOYMENT_FILE_V1 = path.resolve(CONTRACT_ROOT, '..', 'deployments', 'preview.json');
+/** v2 deployment, written by `npm run deploy:preview`. */
+export const DEPLOYMENT_FILE = path.resolve(CONTRACT_ROOT, '..', 'deployments', 'preview-v2.json');
 
 /**
  * Midnight Preview (Ledger 9). Preprod's public indexer/RPC were decommissioned on 2026-10-09

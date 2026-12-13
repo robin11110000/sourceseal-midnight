@@ -1,22 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Off-chain witness implementations for SourceSeal.
-// Everything in SourceSealPrivateState stays on the user's machine; the
-// contract only ever sees values that a circuit explicitly disclose()s.
+// Off-chain witness implementations for SourceSeal v2.
+// Everything in SourceSealPrivateState stays on the user's machine; the contract only ever sees
+// values that a circuit explicitly disclose()s.
 
 import type { WitnessContext } from '@midnight-ntwrk/compact-runtime';
-import type { Ledger, QaReport, Witnesses } from './managed/sourceseal/contract/index.js';
-
-export type BatchRecord = {
-  report: QaReport;
-  salt: Uint8Array;
-};
+import type { Ledger, Witnesses } from './managed/sourceseal/contract/index.js';
+import type { LotRecord } from './attestor.ts';
 
 export type SourceSealPrivateState = {
   readonly regulatorSecretKey?: Uint8Array;
+  /** Only set while a regulator is proposing its successor. */
+  readonly newRegulatorSecretKey?: Uint8Array;
   readonly supplierSecretKey?: Uint8Array;
-  /** Private QA reports keyed by hex batch id. */
-  readonly batches: Record<string, BatchRecord>;
+  /** Attested lot records keyed by hex lot hash. */
+  readonly lots: Record<string, LotRecord>;
 };
 
 export const toHex = (bytes: Uint8Array): string =>
@@ -27,40 +25,43 @@ const requireKey = (key: Uint8Array | undefined, role: string): Uint8Array => {
   return key;
 };
 
-const requireBatch = (ps: SourceSealPrivateState, batchId: Uint8Array): BatchRecord => {
-  const record = ps.batches[toHex(batchId)];
-  if (!record) throw new Error(`SourceSeal witness: no private QA report for batch ${toHex(batchId)}`);
+const requireLot = (ps: SourceSealPrivateState, lotHash: Uint8Array): LotRecord => {
+  const record = ps.lots[toHex(lotHash)];
+  if (!record) throw new Error(`SourceSeal witness: no attested report for lot ${toHex(lotHash)}`);
   return record;
 };
 
 type Ctx = WitnessContext<Ledger, SourceSealPrivateState>;
+type SupplierPath = ReturnType<Ledger['approvedSuppliers']['pathForLeaf']>;
+type AttestorPath = ReturnType<Ledger['approvedAttestors']['pathForLeaf']>;
 
 export const witnesses: Witnesses<SourceSealPrivateState> = {
-  regulatorSecretKey: ({ privateState }: Ctx): [SourceSealPrivateState, Uint8Array] => [
+  regulatorSecretKey: ({ privateState }: Ctx) => [privateState, requireKey(privateState.regulatorSecretKey, 'regulator')],
+
+  newRegulatorSecretKey: ({ privateState }: Ctx) => [
     privateState,
-    requireKey(privateState.regulatorSecretKey, 'regulator'),
+    requireKey(privateState.newRegulatorSecretKey, 'successor regulator'),
   ],
 
-  supplierSecretKey: ({ privateState }: Ctx): [SourceSealPrivateState, Uint8Array] => [
-    privateState,
-    requireKey(privateState.supplierSecretKey, 'supplier'),
-  ],
+  supplierSecretKey: ({ privateState }: Ctx) => [privateState, requireKey(privateState.supplierSecretKey, 'supplier')],
 
-  // The Merkle path is computed locally from the public tree; the leaf index
-  // (i.e. which supplier we are) never leaves this machine.
-  supplierMembershipPath: ({ privateState, ledger }: Ctx, commitment: Uint8Array): [SourceSealPrivateState, ReturnType<Ledger['approvedSuppliers']['pathForLeaf']>] => {
+  // Paths are computed locally from the public trees; the leaf index (which supplier / attestor)
+  // never leaves this machine.
+  supplierMembershipPath: ({ privateState, ledger }: Ctx, commitment: Uint8Array): [SourceSealPrivateState, SupplierPath] => {
     const path = ledger.approvedSuppliers.findPathForLeaf(commitment);
     if (!path) throw new Error('SourceSeal witness: supplier commitment is not in the approved tree');
     return [privateState, path];
   },
 
-  batchQaReport: ({ privateState }: Ctx, batchId: Uint8Array): [SourceSealPrivateState, QaReport] => [
-    privateState,
-    requireBatch(privateState, batchId).report,
-  ],
+  attestorMembershipPath: ({ privateState, ledger }: Ctx, commitment: Uint8Array): [SourceSealPrivateState, AttestorPath] => {
+    const path = ledger.approvedAttestors.findPathForLeaf(commitment);
+    if (!path) throw new Error('SourceSeal witness: attestor key is not in the approved tree');
+    return [privateState, path];
+  },
 
-  batchSalt: ({ privateState }: Ctx, batchId: Uint8Array): [SourceSealPrivateState, Uint8Array] => [
-    privateState,
-    requireBatch(privateState, batchId).salt,
-  ],
+  lotReport: ({ privateState }: Ctx, lot: Uint8Array) => [privateState, requireLot(privateState, lot).report],
+  lotSalt: ({ privateState }: Ctx, lot: Uint8Array) => [privateState, requireLot(privateState, lot).salt],
+  lotValidUntil: ({ privateState }: Ctx, lot: Uint8Array) => [privateState, requireLot(privateState, lot).validUntil],
+  lotAttestorKey: ({ privateState }: Ctx, lot: Uint8Array) => [privateState, requireLot(privateState, lot).attestorKey],
+  lotAttestorSignature: ({ privateState }: Ctx, lot: Uint8Array) => [privateState, requireLot(privateState, lot).signature],
 };

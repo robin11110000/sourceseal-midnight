@@ -1,27 +1,28 @@
-# SourceSeal: demo video script (about 3 minutes)
+# SourceSeal v2: demo video script (about 3 minutes)
 
-Record the screen with the Windows Snipping Tool (Win+Shift+R) or OBS. Start with `npm run demo` running and http://localhost:8787 open. Click **Reset demo** first.
+Record with the Windows Snipping Tool (Win+Shift+R) or OBS. Have http://localhost:8787 (`npm run demo`) or the Vercel URL open, plus a terminal in the repo. Click **Reset** first.
 
-**0:00–0:20 · Problem (show slide 2 of the deck)**
-"Pharma and food buyers must check that every batch comes from an audited supplier and stayed cold. Today that means sharing supplier names and raw QA logs. SourceSeal proves both facts with zero-knowledge proofs on Midnight, without revealing either."
+**0:00–0:20 · Problem (deck slide 2)**
+"Vaccine and food buyers must check every lot came from an audited supplier and stayed cold. Today that means handing over supplier names and raw sensor logs, or trusting a PDF. SourceSeal proves both, without revealing either."
 
-**0:20–0:45 · Contract (show `contract/src/sourceseal.compact` in an editor)**
-"This is one Compact contract. Approved suppliers are commitments in a HistoricMerkleTree. certifyBatch proves membership and checks the QA report against the public policy. Every public write is an explicit disclose()." Then show the terminal running `npm test`: "19 tests against the compiled circuits, including malicious clients with forged Merkle paths."
+**0:20–0:50 · What's new: the logger signs, the circuit checks (contract on screen, `certifyBatch`)**
+"The supplier can't just claim its numbers any more. An accredited data logger signs the lot's temperature series with a P-256 key, the curve hardware secure elements use. The circuit verifies that ECDSA signature inside the zero-knowledge proof, counts the minutes out of range itself, and checks the logger is accredited, all without revealing which supplier or which logger."
 
-**0:45–1:15 · Regulator**
-Click **Approve** for Nordic Vaccines AB and for Andes Cold Foods. "The regulator only adds an opaque commitment. The public ledger shows two leaves and a root, and no names."
+**0:50–1:50 · Guided tour (click ▶ 60-second guided tour and narrate as rows appear in Circuit activity)**
+- "The regulator approves three suppliers and one logger. Only commitments go public."
+- "The logger signs lot 0001 for Nordic; Nordic certifies it; the buyer verifies it. ✅"
+- "Now Nordic edits its readings after signing: rejected, signature invalid. Andes steals Nordic's attestation to grab the lot first: rejected, because the signature is bound to the producer."
+- "Lot 0003 had one hot hour: 60 minutes out of range, computed inside the circuit, rejected. Lot 0004 was signed by an unaccredited logger: rejected."
+- "Thirty-one days later, the certificate has expired."
 
-**1:15–1:55 · Supplier**
-Act as Nordic Vaccines AB with batch LOT-NV-0001, 12 min, 20 bps. Click **Record QA privately** and point at the private-state panel: "these numbers stay on the supplier's machine." Click **Certify (ZK proof)** and point at the public ledger: "only a commitment and an unlinkable owner tag were published."
-Then switch to Andes, batch LOT-AC-0043, 95 min, then Record, then Certify: "the policy check fails inside the circuit, so it's rejected."
-Switch to Shadow Pharma (not audited), batch LOT-SH-0001, 0 and 0, then Record, then Certify: "perfect numbers, but not an approved supplier, so it's rejected."
+**1:50–2:15 · Public vs private (scroll to the two panels)**
+"Public: hashes, an unlinkable owner tag, policy, epoch, expiry. Private: keys, readings, signatures. Our test suite walks the entire public state to prove no secret ever lands there."
 
-**1:55–2:20 · Buyer and selective disclosure**
-Buyer verifies LOT-NV-0001 ✅: "the buyer learns that an approved supplier certified it, not who."
-As Nordic, click **Selectively disclose** for LOT-NV-0001: "for an investigation, the producer can reveal one batch's report, and the circuit proves it matches the original commitment."
+**2:15–2:35 · Live chain (scroll to 🛰️ Live on Midnight Preview, click Verify on Preview)**
+"This card reads the deployed contract from Midnight's public Preview indexer, right in the browser. No backend, no wallet. A customs officer verifies a lot against the real chain."
 
-**2:20–2:40 · Recall**
-Regulator recalls LOT-NV-0001, then the buyer verifies again ⛔: "the regulator recalls a batch without learning who made it."
+**2:35–2:50 · Evidence (terminal)**
+Run `npm test` then `npm run check:asserts`: "45 tests against the compiled circuits, including property tests against an independent model, and every single assert in the contract is triggered by a test."
 
-**2:40–3:00 · Wrap-up (deck slide 8)**
-"Built in Wave 3: the contract, the simulator, 19 tests, and this three-role demo. It's also deployed on Midnight Preview with a real six-transaction lifecycle. Next: signed IoT data-logger attestations, and a pilot with a cold-chain certification body."
+**2:50–3:00 · Close (deck last slide)**
+"What's next: logger-vendor integration, a shared relayer for metadata privacy, and discovery calls with GDP-certified logistics providers. We have no pilot yet, and we say so in the repo."

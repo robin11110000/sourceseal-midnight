@@ -1,22 +1,74 @@
-✓ src/test/sourceseal.test.ts > SourceSeal: deployment & policy > stores the regulator public key and the initial policy 164ms
-✓ src/test/sourceseal.test.ts > SourceSeal: deployment & policy > only the regulator can approve suppliers or change policy 92ms
-✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > approved supplier with compliant QA certifies a batch 96ms
-✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > unapproved supplier is rejected even with perfect QA 56ms
-✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > rejects a cold-chain excursion over the limit 61ms
-✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > rejects a defect rate over the limit 69ms
-✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > a batch that failed passes after the regulator relaxes the policy (version recorded) 78ms
-✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > a batch id cannot be certified twice (by anyone) 82ms
-✓ src/test/sourceseal.test.ts > SourceSeal: batch certification > a supplier approved later can still prove membership (historic roots) 100ms
-✓ src/test/sourceseal.test.ts > SourceSeal: privacy properties > owner tags of two batches from the same supplier are unlinkable 111ms
-✓ src/test/sourceseal.test.ts > SourceSeal: privacy properties > the public ledger never contains the supplier key, its commitment-free identity, or raw QA values 102ms
-✓ src/test/sourceseal.test.ts > SourceSeal: privacy properties > the commitment is hiding: same report + different salt gives a different commitment 1ms
-✓ src/test/sourceseal.test.ts > SourceSeal: selective disclosure & recall > the producing supplier can disclose the QA report of one batch 99ms
-✓ src/test/sourceseal.test.ts > SourceSeal: selective disclosure & recall > another supplier cannot disclose (or fake) someone else's batch report 93ms
-✓ src/test/sourceseal.test.ts > SourceSeal: selective disclosure & recall > the producer cannot disclose a different report than the one committed 96ms
-✓ src/test/sourceseal.test.ts > SourceSeal: selective disclosure & recall > the regulator can recall a batch without knowing who made it; only the regulator can 106ms
-✓ src/test/sourceseal.test.ts > SourceSeal: malicious clients (forged witnesses) > a forged Merkle path for an unapproved supplier is rejected by the circuit itself 56ms
-✓ src/test/sourceseal.test.ts > SourceSeal: malicious clients (forged witnesses) > a path whose leaf is not the caller's commitment is rejected 47ms
-✓ src/test/sourceseal.test.ts > SourceSeal: malicious clients (forged witnesses) > a lying QA witness cannot bypass the policy check (values are constrained in-circuit) 52ms
-Test Files  1 passed (1)
-Tests  19 passed (19)
-Duration  3.70s (transform 550ms, setup 0ms, collect 834ms, tests 1.56s, environment 0ms, prepare 630ms)
+# SourceSeal v2 test run (2026-12-13T21:51Z), compiled with compactc 0.36.1
+
+$ npx vitest run --reporter=verbose
+ RUN  v3.2.7 C:/Users/ashwi/AppData/Local/Temp/claude/s/682235523119/scratchpad/work/sourceseal-midnight/contract
+ ✓ src/test/sourceseal.test.ts > deployment, policy and access control > stores the regulator key hash, policy, epoch and counters 689ms
+ ✓ src/test/sourceseal.test.ts > deployment, policy and access control > every regulator-only circuit rejects an impostor 326ms
+ ✓ src/test/sourceseal.test.ts > deployment, policy and access control > a supplier cannot act as regulator either 317ms
+ ✓ src/test/sourceseal.test.ts > deployment, policy and access control > policy updates bump the version; an empty temperature band is refused 333ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > approved supplier + accredited attestor + compliant series => buyer verifies by lot reference 515ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > a lot that was never certified does not verify 281ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > excursion minutes are computed in-circuit: 1 hot hourly sample = 60 min > 30 => rejected 350ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > boundary: 1 hot sample at 30-min sampling = exactly 30 min => accepted 390ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > freezing counts as an excursion too (below the band) 372ms
+ ✓ src/test/properties.test.ts > property: in-circuit excursion computation matches the reference model > excursionMinutes(report, lo, hi) == reference for 500 random reports and bands 87ms
+ ✓ src/test/properties.test.ts > property: certifyBatch succeeds IFF the reference policy says the report is compliant > holds for 40 random attested reports (each runs the full certify circuit) 4016ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > defect rate over the limit is rejected 354ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > a failing lot passes after the regulator relaxes the policy, and records the new version 398ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > a lot cannot be certified twice 356ms
+ ✓ src/test/sourceseal.test.ts > certification: happy path and policy > an unaudited supplier (honest client) cannot even build a membership proof 232ms
+ ✓ src/test/sourceseal.test.ts > anonymity set > certification is refused while fewer than minSuppliers are approved 473ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > a report signed by an UNaccredited attestor is rejected 247ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > ...even when a malicious client forges the attestor Merkle path 491ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > a supplier that edits a reading after signing is rejected (tampered report) 329ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > a supplier that understates its defect rate after signing is rejected 311ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > extending the validity window after signing is rejected 351ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > ANTI-SQUATTING: another approved supplier cannot use an attestation issued for acme 446ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > an attestation for one lot cannot be replayed for another lot 313ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > a random (forged) signature is rejected 305ms
+ ✓ src/test/sourceseal.test.ts > hardware attestation (ECDSA P-256 verified inside the circuit) > presenting the lab key with a signature from a different key is rejected 325ms
+ ✓ src/test/sourceseal.test.ts > expiry (block time) > an already-expired attestation cannot be used 331ms
+ ✓ src/test/sourceseal.test.ts > expiry (block time) > a certificate stops verifying once its validity window has passed 375ms
+ ✓ src/test/sourceseal.test.ts > revocation by epoch rotation > a revoked supplier cannot certify; retained suppliers keep working; old certificates survive 640ms
+ ✓ src/test/sourceseal.test.ts > revocation by epoch rotation > a revoked supplier holding a STALE pre-rotation Merkle path is rejected by the circuit 404ms
+ ✓ src/test/sourceseal.test.ts > revocation by epoch rotation > invalidatePast = true makes every earlier certificate stop verifying 570ms
+ ✓ src/test/sourceseal.test.ts > revocation by epoch rotation > a compromised attestor key is removed by rotating the attestor set 486ms
+ ✓ src/test/sourceseal.test.ts > regulator key handover > two-step propose/accept moves authority to the successor and removes it from the old key 354ms
+ ✓ src/test/sourceseal.test.ts > regulator key handover > accept fails without a proposal, and fails for anyone but the proposed key 294ms
+ ✓ src/test/sourceseal.test.ts > selective disclosure and recall > the producer can disclose one lot's attested report 424ms
+ ✓ src/test/sourceseal.test.ts > selective disclosure and recall > another supplier cannot disclose someone else's lot 396ms
+ ✓ src/test/sourceseal.test.ts > selective disclosure and recall > the producer cannot disclose a different report than the one it certified 350ms
+ ✓ src/test/sourceseal.test.ts > selective disclosure and recall > recall by the regulator makes verification fail; unknown lots are rejected 403ms
+ ✓ src/test/sourceseal.test.ts > selective disclosure and recall > a recalled lot cannot be re-certified to wash the recall 407ms
+ ✓ src/test/sourceseal.test.ts > privacy of the public ledger > positive control: the state scanner DOES find values that are public by design 284ms
+ ✓ src/test/sourceseal.test.ts > privacy of the public ledger > after certify + disclose of ANOTHER lot, no secret key, attestor key, signature, salt or raw reading of a private lot is public 493ms
+ ✓ src/test/sourceseal.test.ts > privacy of the public ledger > owner tags of two lots from the same supplier are unlinkable 543ms
+ ✓ src/test/sourceseal.test.ts > privacy of the public ledger > QA commitments are hiding: same report, different salt => different commitment 7ms
+ ✓ src/test/sourceseal.test.ts > malicious clients (forged witnesses) > forged supplier Merkle path (real siblings, fake leaf) is rejected 346ms
+ ✓ src/test/sourceseal.test.ts > malicious clients (forged witnesses) > stolen path of another ACCREDITED attestor is rejected (leaf must equal the presented key) 386ms
+ ✓ src/test/sourceseal.test.ts > malicious clients (forged witnesses) > stolen path of another supplier is rejected (leaf must equal own commitment) 307ms
+ Test Files  2 passed (2)
+      Tests  45 passed (45)
+   Start at  03:22:01
+   Duration  19.66s (transform 817ms, setup 0ms, collect 2.81s, tests 20.45s, environment 1ms, prepare 1.18s)
+
+$ node scripts/check-asserts.mjs
+✓ SourceSeal: caller is not the regulator
+✓ SourceSeal: temperature band is empty
+✓ SourceSeal: no handover in progress
+✓ SourceSeal: caller is not the proposed regulator
+✓ SourceSeal: unknown batch
+✓ SourceSeal: lot already certified
+✓ SourceSeal: approved supplier set is too small to hide anyone
+✓ SourceSeal: membership path does not match supplier
+✓ SourceSeal: supplier is not approved
+✓ SourceSeal: attestor path does not match key
+✓ SourceSeal: attestor is not approved
+✓ SourceSeal: attestor signature is invalid
+✓ SourceSeal: attestation has expired
+✓ SourceSeal: cold-chain excursion exceeds policy
+✓ SourceSeal: defect rate exceeds policy
+✓ SourceSeal: caller did not certify this batch
+✓ SourceSeal: report does not match commitment
+
+17/17 contract asserts are triggered by a test

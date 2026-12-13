@@ -1,11 +1,13 @@
 {
   "name": "sourceseal-midnight",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "SourceSeal: private supply-chain batch certification on Midnight (Compact ZK contract + simulator + web demo)",
   "license": "Apache-2.0",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "install:contract": "npm --prefix contract install",
     "compile": "npm --prefix contract run compact",
@@ -13,6 +15,12 @@
     "typecheck": "npm --prefix contract run typecheck",
     "install:web": "npm --prefix web install",
     "demo": "npm --prefix web run dev",
-    "build:web": "npm --prefix web run build"
+    "build:web": "npm --prefix web run build",
+    "test:coverage": "npm --prefix contract run test:coverage",
+    "test:e2e": "npm --prefix web run test:e2e",
+    "check:asserts": "node contract/scripts/check-asserts.mjs",
+    "verify:preview": "npm --prefix contract run verify:preview",
+    "deploy:preview": "npm --prefix contract run deploy:preview",
+    "wallet:preview": "npm --prefix contract run wallet:preview"
   }
 }

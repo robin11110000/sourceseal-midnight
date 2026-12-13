@@ -5,182 +5,324 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SourceSeal</title>
 <style>
-  :root { --bg:#f5f6fb; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#4f46e5; --ok:#047857; --okbg:#ecfdf5; --bad:#b91c1c; --badbg:#fef2f2; --pub:#eef2ff; --priv:#fff7ed; --privline:#fdba74; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0b1020; --card:#131a2e; --ink:#e5e7eb; --muted:#9ca3af; --line:#26304a; --accent:#818cf8; --ok:#34d399; --okbg:#05291f; --bad:#f87171; --badbg:#2a0e0e; --pub:#1a2140; --priv:#2a1d0e; --privline:#9a5b16; } }
+  :root { --bg:#f5f6fb; --card:#fff; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --accent:#4f46e5; --ok:#047857; --okbg:#ecfdf5; --bad:#b91c1c; --badbg:#fef2f2; --warn:#92400e; --warnbg:#fffbeb; --pub:#eef2ff; --priv:#fff7ed; --privline:#fdba74; --band:#d1fae5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b1020; --card:#131a2e; --ink:#e5e7eb; --muted:#9ca3af; --line:#26304a; --accent:#818cf8; --ok:#34d399; --okbg:#05291f; --bad:#f87171; --badbg:#2a0e0e; --warn:#fbbf24; --warnbg:#2a210b; --pub:#1a2140; --priv:#2a1d0e; --privline:#9a5b16; --band:#0d3b2c; } }
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
-  header { padding:16px 24px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; border-bottom:1px solid var(--line); background:var(--card); }
+  header { padding:14px 24px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--line); background:var(--card); }
   header h1 { font-size:20px; margin:0; }
   .badge { font-size:12px; padding:3px 10px; border-radius:999px; background:var(--pub); color:var(--accent); font-weight:600; }
   .sub { color:var(--muted); }
-  main { padding:20px 24px; display:grid; gap:16px; grid-template-columns:repeat(3, minmax(0,1fr)); max-width:1400px; margin:0 auto; }
-  .wide { grid-column:1 / -1; }
-  .half { grid-column:span 1; }
-  @media (max-width:1000px) { main { grid-template-columns:1fr; } .half { grid-column:1 / -1; } }
+  .intro { max-width:1400px; margin:14px auto 0; padding:0 24px; color:var(--muted); line-height:1.5; }
+  main { padding:16px 24px 40px; display:grid; gap:16px; grid-template-columns:repeat(4, minmax(0,1fr)); max-width:1400px; margin:0 auto; }
+  .wide { grid-column:1 / -1; } .span2 { grid-column:span 2; } .span3 { grid-column:span 3; }
+  @media (max-width:1100px) { main { grid-template-columns:1fr 1fr; } .span3 { grid-column:1 / -1; } }
+  @media (max-width:700px) { main { grid-template-columns:1fr; } .span2 { grid-column:1 / -1; } }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
   .card h2 { font-size:15px; margin:0 0 4px; }
-  .card .role { font-size:12px; color:var(--muted); margin-bottom:12px; }
+  .card .role { font-size:12px; color:var(--muted); margin-bottom:10px; }
   label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
   input, select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
-  .row { display:flex; gap:8px; }
-  .row > * { flex:1; min-width:0; }
-  button { margin-top:10px; padding:8px 12px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; min-width:0; }
+  button { margin-top:8px; padding:7px 11px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
   button.ghost { background:transparent; color:var(--accent); }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .supplier { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  button.danger { background:transparent; color:var(--bad); border-color:var(--bad); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .item { border:1px solid var(--line); border-radius:8px; padding:7px 9px; margin-top:6px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .pill { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600; white-space:nowrap; }
-  .pill.ok { background:var(--okbg); color:var(--ok); } .pill.bad { background:var(--badbg); color:var(--bad); } .pill.neutral { background:var(--pub); color:var(--accent); }
+  .pill.ok { background:var(--okbg); color:var(--ok); } .pill.bad { background:var(--badbg); color:var(--bad); } .pill.neutral { background:var(--pub); color:var(--accent); } .pill.warn { background:var(--warnbg); color:var(--warn); }
   .pubbox { background:var(--pub); }
   .privbox { background:var(--priv); border-color:var(--privline); border-style:dashed; }
+  .livebox { border:2px solid var(--accent); }
   table { width:100%; border-collapse:collapse; font-size:12.5px; }
-  th, td { text-align:left; padding:6px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th, td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
   th { color:var(--muted); font-weight:600; }
   code { font-family:Consolas,monospace; font-size:12px; word-break:break-all; }
   .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; }
   .kv dt { color:var(--muted); } .kv dd { margin:0; }
-  .result { margin-top:12px; padding:10px 12px; border-radius:8px; font-weight:600; display:none; }
+  .result { margin-top:10px; padding:9px 11px; border-radius:8px; font-weight:600; display:none; }
   .result.ok { display:block; background:var(--okbg); color:var(--ok); } .result.bad { display:block; background:var(--badbg); color:var(--bad); }
-  .log { max-height:280px; overflow:auto; }
+  .log { max-height:300px; overflow:auto; }
   .log td:first-child { white-space:nowrap; color:var(--muted); }
   .hint { font-size:12px; color:var(--muted); margin-top:8px; }
   .scroll { overflow-x:auto; }
+  details summary { cursor:pointer; font-size:12px; color:var(--accent); margin-top:8px; }
+  svg.spark { vertical-align:middle; }
 </style>
 </head>
 <body>
 <header>
   <h1>🔏 SourceSeal</h1>
-  <span class="sub">Private supply-chain certification on Midnight</span>
-  <span class="badge" title="Every action executes the compiled Compact circuits in your browser via @midnight-ntwrk/compact-runtime (WebAssembly)">Compiled Compact contract · runs in your browser</span>
+  <span class="sub">Hardware-attested, private supply-chain certification on Midnight</span>
+  <span class="badge" title="Every action below executes the compiled Compact circuits in this browser tab via @midnight-ntwrk/compact-runtime (WebAssembly). Attestor signatures are real ECDSA P-256 signatures verified inside the certifyBatch circuit.">Compiled Compact v2 · runs in your browser</span>
   <span style="flex:1"></span>
-  <button class="ghost" onclick="api('/api/reset').then(refresh)">Reset demo</button>
+  <button data-testid="tour" id="tourBtn" onclick="tour()" disabled title="loading the compiled contract…">▶ 60-second guided tour</button>
+  <button class="ghost" data-testid="reset" onclick="api('/api/reset').then(refresh)">Reset</button>
 </header>
+<p class="intro">A regulator accredits suppliers and cold-chain data loggers. A logger <b>signs</b> each lot's temperature series. The supplier proves in zero knowledge that an accredited logger signed a compliant series <b>for this lot and this supplier</b>, without revealing who it is or the readings. Buyers verify by lot number, including against the <b>live contract on Midnight Preview</b> (bottom card).</p>
 
 <main>
   <!-- Regulator -->
   <section class="card">
-    <h2>① Regulator / certification body</h2>
-    <div class="role">Approves audited suppliers by commitment only, and sets the public QA policy.</div>
+    <h2>① Regulator</h2>
+    <div class="role">Accredits suppliers and loggers by commitment only; sets the public policy; revokes and recalls.</div>
+    <b style="font-size:12px">Suppliers</b>
     <div id="supplierApprovals"></div>
-    <label>Policy: max cold-chain excursion (min) · max defects (bps)</label>
-    <div class="row"><input id="polEx" type="number" min="0" value="30"><input id="polDe" type="number" min="0" value="50"></div>
-    <button onclick="setPolicy()">Update policy</button>
-    <label>Recall a batch</label>
-    <div class="row"><input id="recallLabel" placeholder="LOT-NV-0001"><button style="margin-top:0;flex:0 0 auto" onclick="recall()">Recall</button></div>
+    <b style="font-size:12px;display:block;margin-top:10px">Data loggers / QA labs</b>
+    <div id="loggerApprovals"></div>
+    <details>
+      <summary>Policy</summary>
+      <div class="row"><div><label for="polLo">min °C</label><input id="polLo" type="number" step="0.1" value="2"></div><div><label for="polHi">max °C</label><input id="polHi" type="number" step="0.1" value="8"></div></div>
+      <div class="row"><div><label for="polEx">max min out</label><input id="polEx" type="number" min="0" value="30"></div><div><label for="polDe">max bps</label><input id="polDe" type="number" min="0" value="50"></div><div><label for="polK">anon. set ≥</label><input id="polK" type="number" min="0" value="2"></div></div>
+      <button onclick="setPolicy()">Update policy</button>
+    </details>
+    <details>
+      <summary>Revoke a supplier</summary>
+      <select id="revokeSel" aria-label="Supplier to revoke"></select>
+      <label><input type="checkbox" id="revokePast" style="width:auto"> also invalidate all earlier certificates</label>
+      <button class="danger" data-testid="revoke" onclick="revoke()">Revoke (new epoch)</button>
+    </details>
+    <label for="recallLabel">Recall a lot</label>
+    <div class="row"><input id="recallLabel" placeholder="LOT-NV-0001"><button style="margin-top:0;flex:0 0 auto" class="danger" onclick="recall()">Recall</button></div>
+  </section>
+
+  <!-- Attestor -->
+  <section class="card">
+    <h2>② Data logger / QA lab</h2>
+    <div class="role">Measures the lot and signs (lot, supplier, expiry, readings) with its P-256 key. Runs off-chain.</div>
+    <label for="logger">Logger</label><select id="logger"></select>
+    <label for="sup">For supplier</label><select id="sup"></select>
+    <label for="batch">Lot reference</label><input id="batch" value="LOT-NV-0001" maxlength="32">
+    <label for="profile">Temperature profile (12 samples)</label>
+    <select id="profile" onchange="drawPreview()"></select>
+    <div id="preview" style="margin-top:6px"></div>
+    <div class="row"><div><label for="interval">every (min)</label><input id="interval" type="number" min="1" value="60" oninput="drawPreview()"></div><div><label for="defect">defects (bps)</label><input id="defect" type="number" min="0" value="20"></div><div><label for="validDays">valid (days)</label><input id="validDays" type="number" min="1" value="30"></div></div>
+    <button data-testid="attest" onclick="attest()">Sign measurement ✍</button>
   </section>
 
   <!-- Supplier -->
   <section class="card">
-    <h2>② Supplier</h2>
-    <div class="role">Records QA data privately, then proves compliance in zero knowledge.</div>
-    <label>Acting as</label>
-    <select id="sup"></select>
-    <label>Batch id</label>
-    <input id="batch" value="LOT-NV-0001" maxlength="32">
-    <div class="row">
-      <div><label>Excursion (min) 🔒</label><input id="ex" type="number" min="0" value="12"></div>
-      <div><label>Defects (bps) 🔒</label><input id="de" type="number" min="0" value="20"></div>
-    </div>
-    <div class="row">
-      <button class="ghost" onclick="recordBatch()">1 · Record QA privately</button>
-      <button onclick="certify()">2 · Certify (ZK proof)</button>
-    </div>
-    <button class="ghost" style="width:100%" onclick="disclose()">Selectively disclose this batch's report</button>
-    <div class="hint">🔒 values stay in the supplier's private state. Only a commitment and a per-batch tag go on-chain.</div>
+    <h2>③ Supplier</h2>
+    <div class="role">Proves compliance in zero knowledge. The chain learns <i>that</i> an approved supplier and an accredited logger vouched for the lot, not <i>who</i>.</div>
+    <div class="hint">Acting as the supplier selected in ②, for the lot in ②.</div>
+    <button data-testid="certify" onclick="certify()" style="width:100%">Certify lot (ZK proof)</button>
+    <button class="ghost" onclick="disclose()" style="width:100%">Selectively disclose this lot's report</button>
+    <b style="font-size:12px;display:block;margin-top:12px">Try to cheat (each should be rejected by the circuit)</b>
+    <button class="danger" data-testid="tamper" onclick="attack('tamper')" style="width:100%">Edit readings after signing</button>
+    <button class="danger" data-testid="squat" onclick="attack('squat')" style="width:100%">Another supplier steals the attestation</button>
+    <div id="supResult" class="result" role="status"></div>
   </section>
 
   <!-- Buyer -->
   <section class="card">
-    <h2>③ Buyer / customs</h2>
-    <div class="role">Checks any batch on-chain. Learns <i>that</i> an approved supplier certified it, not <i>who</i>.</div>
-    <label>Batch id</label>
+    <h2>④ Buyer / customs</h2>
+    <div class="role">Scans the lot number. No wallet needed.</div>
+    <label for="verifyLabel">Lot reference</label>
     <input id="verifyLabel" value="LOT-NV-0001">
-    <button onclick="verify()">Verify batch</button>
-    <div id="verifyResult" class="result"></div>
+    <button data-testid="verify" onclick="verify()">Verify (simulated ledger)</button>
+    <div id="verifyResult" class="result" role="status" data-testid="verify-result"></div>
+    <div class="hint">Simulated block time: <b id="clock"></b></div>
+    <button class="ghost" onclick="timeTravel(31)">⏩ +31 days (expiry)</button>
   </section>
 
   <!-- Public ledger -->
-  <section class="card pubbox half" style="grid-column:span 2">
+  <section class="card pubbox span2">
     <h2>🌐 Public ledger: what everyone sees</h2>
-    <div class="role">Midnight public state: contract ledger fields.</div>
+    <div class="role">Midnight public state (contract ledger fields), read back after every circuit call.</div>
     <dl class="kv" id="pubKv"></dl>
     <div class="scroll" style="margin-top:10px"><table>
-      <thead><tr><th>Batch</th><th>QA commitment</th><th>Owner tag</th><th>Policy v</th><th>Status</th></tr></thead>
+      <thead><tr><th>Lot</th><th>QA commitment</th><th>Owner tag</th><th>Policy</th><th>Epoch</th><th>Valid until</th><th>Status</th></tr></thead>
       <tbody id="certRows"></tbody>
     </table></div>
     <div id="discWrap" style="margin-top:10px"></div>
   </section>
 
   <!-- Private state -->
-  <section class="card privbox half">
+  <section class="card privbox span2">
     <h2>🔒 Private state: never leaves each supplier</h2>
     <div class="role">Midnight private state, used only as witness inputs to proofs.</div>
     <div id="privList"></div>
   </section>
 
+  <!-- Live chain -->
+  <section class="card livebox wide" data-testid="live">
+    <h2>🛰️ Live on Midnight Preview</h2>
+    <div class="role">Read straight from Midnight's public Preview indexer in your browser, then deserialized and decoded with the compiled contract. No backend, no wallet, nothing mocked.</div>
+    <div class="row" style="align-items:end">
+      <div style="flex:2"><dl class="kv" id="liveKv"><dt>status</dt><dd class="sub">loading…</dd></dl></div>
+      <div><label for="liveLabel">Verify a lot on the live chain</label><input id="liveLabel" value="LOT-PREVIEW-0001"><div class="row"><button data-testid="live-verify" onclick="verifyLiveLot()">Verify on Preview</button><button class="ghost" onclick="loadLive()">Refresh</button></div></div>
+    </div>
+    <div id="liveResult" class="result" role="status"></div>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Lot</th><th>Status</th><th>Policy</th><th>Detail</th></tr></thead><tbody id="liveRows"></tbody></table></div>
+    <details><summary>On-chain transactions from the deployment record</summary><div class="scroll"><table><thead><tr><th>Circuit</th><th>Block</th><th>Tx hash</th><th>Note</th></tr></thead><tbody id="liveSteps"></tbody></table></div></details>
+  </section>
+
   <!-- Log -->
   <section class="card wide">
     <h2>Circuit activity</h2>
-    <div class="role">Each row is a call to a compiled Compact circuit. "Disclosed" lists exactly what that transaction makes public.</div>
+    <div class="role">Each row is a call to a compiled Compact circuit (or an off-chain step). "Disclosed" lists exactly what that transaction makes public.</div>
     <div class="log scroll"><table><thead><tr><th>Time</th><th>Circuit</th><th>Action</th><th>Disclosed on-chain</th></tr></thead><tbody id="logRows"></tbody></table></div>
   </section>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 async function api(path, body) {
-  // Executes the compiled Compact contract in this browser tab (see src/main.ts).
   const out = await window.sourceseal.handleApi(path, JSON.parse(JSON.stringify(body || {})));
   return JSON.parse(JSON.stringify(out));
 }
 let state;
+
+function spark(readings, lo, hi) {
+  const w = 132, h = 30, min = Math.min(lo - 2, ...readings), max = Math.max(hi + 2, ...readings);
+  const y = (v) => h - 2 - ((v - min) / (max - min)) * (h - 4);
+  const pts = readings.map((v, i) => `${(i * (w - 4)) / 11 + 2},${y(v).toFixed(1)}`).join(' ');
+  const dots = readings.map((v, i) => (v < lo || v > hi) ? `<circle cx="${(i * (w - 4)) / 11 + 2}" cy="${y(v).toFixed(1)}" r="2.5" fill="var(--bad)"/>` : '').join('');
+  return `<svg class="spark" width="${w}" height="${h}" role="img" aria-label="12 temperature samples, ${readings.filter((v) => v < lo || v > hi).length} out of range"><rect x="0" y="${y(hi)}" width="${w}" height="${y(lo) - y(hi)}" fill="var(--band)"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.5"/>${dots}</svg>`;
+}
+function drawPreview() {
+  if (!state) return;
+  const r = state.profiles[$('profile').value], p = state.public.policy;
+  const out = r.filter((v) => v < p.minTemp || v > p.maxTemp).length;
+  $('preview').innerHTML = `${spark(r, p.minTemp, p.maxTemp)} <span class="sub">${out} sample(s) outside ${p.minTemp}–${p.maxTemp} °C ⇒ ${out * Number($('interval').value || 0)} min</span>`;
+}
+function statusPill(s) { return `<span class="pill ${s === 'active' ? 'ok' : s === 'expired' ? 'warn' : 'bad'}">${esc(s)}</span>`; }
+function show(el, r, okText) {
+  el.className = 'result ' + (r.ok ? 'ok' : 'bad');
+  el.textContent = r.ok ? okText : '⛔ ' + r.error;
+}
+
 async function refresh() {
   state = await api('/api/state');
-  const pub = state.public, priv = state.private;
-  // supplier approvals
-  $('supplierApprovals').innerHTML = priv.map((s) => `
-    <div class="supplier"><div><b>${esc(s.display)}</b><br><code class="sub">commitment ${esc(s.commitment)}</code></div>
-    ${s.approved ? '<span class="pill ok">approved</span>' : `<button class="ghost" style="margin:0" onclick="approve('${s.id}')">Approve</button>`}</div>`).join('');
-  const cur = $('sup').value;
-  $('sup').innerHTML = priv.map((s) => `<option value="${s.id}">${esc(s.display)}${s.approved ? '' : ' (not approved)'}</option>`).join('');
-  if (cur) $('sup').value = cur;
-  // public
+  const pub = state.public, priv = state.private, p = pub.policy;
+  $('supplierApprovals').innerHTML = priv.suppliers.map((s) => `
+    <div class="item"><div><b>${esc(s.display)}</b><br><code class="sub">${esc(s.commitment)}</code></div>
+    ${s.approved ? '<span class="pill ok">approved</span>' : `<button class="ghost" style="margin:0" data-testid="approve-${s.id}" onclick="approve('${s.id}')">Approve</button>`}</div>`).join('');
+  $('loggerApprovals').innerHTML = priv.loggers.map((g) => `
+    <div class="item"><div><b>${esc(g.display)}</b><br><code class="sub">P-256 ${esc(g.publicKey)}</code></div>
+    ${g.approved ? '<span class="pill ok">accredited</span>' : `<button class="ghost" style="margin:0" data-testid="accredit-${g.id}" onclick="accredit('${g.id}')">Accredit</button>`}</div>`).join('');
+  const keep = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if (v) $(id).value = v; };
+  keep('sup', priv.suppliers.map((s) => `<option value="${s.id}">${esc(s.display)}${s.approved ? '' : ' (not approved)'}</option>`).join(''));
+  keep('revokeSel', priv.suppliers.filter((s) => s.approved).map((s) => `<option value="${s.id}">${esc(s.display)}</option>`).join(''));
+  keep('logger', priv.loggers.map((g) => `<option value="${g.id}">${esc(g.display)}</option>`).join(''));
+  keep('profile', Object.keys(state.profiles).map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join(''));
+  $('clock').textContent = `${state.clock.now} UTC${state.clock.daysAhead ? ` (+${state.clock.daysAhead} d)` : ''}`;
   $('pubKv').innerHTML = `
-    <dt>Regulator key</dt><dd><code>${pub.regulator.slice(0, 24)}…</code></dd>
-    <dt>Policy (v${pub.policy.version})</dt><dd>excursion ≤ <b>${pub.policy.maxExcursionMinutes}</b> min · defects ≤ <b>${pub.policy.maxDefectBps}</b> bps</dd>
-    <dt>Approved-supplier tree</dt><dd>${pub.supplierCount} leaves · root <code>${pub.supplierTreeRoot}</code> <span class="sub">(no names)</span></dd>
-    <dt>Certified batches</dt><dd>${pub.certifiedCount}</dd>`;
+    <dt>Regulator key hash</dt><dd><code>${pub.regulator.slice(0, 24)}…</code></dd>
+    <dt>Policy (v${p.version})</dt><dd><b>${p.minTemp}–${p.maxTemp} °C</b>, ≤ <b>${p.maxExcursionMinutes}</b> min out of range, ≤ <b>${p.maxDefectBps}</b> bps defects, anonymity set ≥ <b>${p.minSuppliers}</b></dd>
+    <dt>Trust epoch</dt><dd>${pub.epoch} <span class="sub">(certificates from epoch ≥ ${pub.minAcceptedEpoch} accepted)</span></dd>
+    <dt>Approved suppliers</dt><dd>${pub.supplierCount} Merkle leaves · root <code>${pub.supplierTreeRoot}</code> <span class="sub">(no names)</span></dd>
+    <dt>Accredited loggers</dt><dd>${pub.attestorCount} <span class="sub">(key commitments only)</span></dd>
+    <dt>Certified lots</dt><dd>${pub.certifiedCount}</dd>`;
   $('certRows').innerHTML = pub.certificates.length ? pub.certificates.map((c) => `
-    <tr><td><b>${esc(c.batch)}</b></td><td><code>${c.qaCommitment.slice(0, 18)}…</code></td><td><code>${c.ownerTag.slice(0, 18)}…</code></td><td>${c.policyVersion}</td>
-    <td><span class="pill ${c.status === 'active' ? 'ok' : 'bad'}">${c.status}</span></td></tr>`).join('')
-    : '<tr><td colspan="5" class="sub">No certificates yet.</td></tr>';
-  $('discWrap').innerHTML = pub.disclosedReports.length ? `<b>Selectively disclosed reports</b><table><thead><tr><th>Batch</th><th>Excursion</th><th>Defects</th></tr></thead><tbody>${
-    pub.disclosedReports.map((d) => `<tr><td>${esc(d.batch)}</td><td>${d.excursionMinutes} min</td><td>${d.defectBps} bps</td></tr>`).join('')}</tbody></table>` : '';
-  // private
-  $('privList').innerHTML = priv.map((s) => `
-    <div style="margin-bottom:12px"><b>${esc(s.display)}</b><div class="sub">secret key <code>${s.secretKey}</code></div>
-    ${s.batches.length ? `<table><thead><tr><th>Batch</th><th>Excursion</th><th>Defects</th><th></th></tr></thead><tbody>${s.batches.map((b) => `
-      <tr><td>${esc(b.batch)}</td><td>${b.excursionMinutes} min</td><td>${b.defectBps} bps</td><td>${b.certified ? '<span class="pill ok">certified</span>' : '<span class="pill neutral">private only</span>'}</td></tr>`).join('')}</tbody></table>`
-      : '<div class="sub">no batches</div>'}</div>`).join('');
-  // log
+    <tr><td><b>${esc(c.lot)}</b></td><td><code>${c.qaCommitment.slice(0, 14)}…</code></td><td><code>${c.ownerTag.slice(0, 14)}…</code></td><td>v${c.policyVersion}</td><td>${c.epoch}</td><td>${c.validUntil}</td><td>${statusPill(c.status)}</td></tr>`).join('')
+    : '<tr><td colspan="7" class="sub">No certificates yet.</td></tr>';
+  $('discWrap').innerHTML = pub.disclosedReports.length ? `<b>Selectively disclosed reports</b><table><thead><tr><th>Lot</th><th>Readings</th><th>Defects</th></tr></thead><tbody>${
+    pub.disclosedReports.map((d) => `<tr><td>${esc(d.lot)}</td><td>${spark(d.readings, p.minTemp, p.maxTemp)} <span class="sub">every ${d.intervalMinutes} min</span></td><td>${d.defectBps} bps</td></tr>`).join('')}</tbody></table>` : '';
+  $('privList').innerHTML = priv.suppliers.map((s) => `
+    <div style="margin-bottom:10px"><b>${esc(s.display)}</b> <span class="sub">secret key <code>${s.secretKey}</code></span>
+    ${s.lots.length ? `<table><thead><tr><th>Lot</th><th>Readings</th><th>Out of range</th><th>Signed by</th><th></th></tr></thead><tbody>${s.lots.map((b) => `
+      <tr><td>${esc(b.lot)}</td><td>${spark(b.readings, p.minTemp, p.maxTemp)}</td><td>${b.excursion} min · ${b.defectBps} bps</td><td class="sub">${esc(b.signedBy)}<br><code>r=${esc(b.signature)}</code></td><td>${b.certified ? '<span class="pill ok">certified</span>' : '<span class="pill neutral">private only</span>'}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="sub">no lots</div>'}</div>`).join('');
   $('logRows').innerHTML = state.log.map((l) => `
     <tr><td>${esc(l.t)}</td><td><code>${esc(l.circuit)}</code></td><td style="color:${l.ok ? 'inherit' : 'var(--bad)'}">${l.ok ? '✅' : '⛔'} ${esc(l.detail)}</td><td class="sub">${esc(l.disclosed || '—')}</td></tr>`).join('');
+  drawPreview();
 }
+
+const lot = () => $('batch').value.trim();
+const syncLots = () => { $('verifyLabel').value = lot(); $('recallLabel').value = lot(); };
 async function approve(id) { await api('/api/approve', { supplier: id }); refresh(); }
-async function setPolicy() { await api('/api/policy', { maxExcursion: $('polEx').value, maxDefect: $('polDe').value }); refresh(); }
+async function accredit(id) { await api('/api/approveLogger', { logger: id }); refresh(); }
+async function setPolicy() { await api('/api/policy', { minTemp: $('polLo').value, maxTemp: $('polHi').value, maxExcursion: $('polEx').value, maxDefect: $('polDe').value, minSuppliers: $('polK').value }); refresh(); }
+async function revoke() { await api('/api/revoke', { supplier: $('revokeSel').value, invalidatePast: $('revokePast').checked }); refresh(); }
 async function recall() { await api('/api/recall', { label: $('recallLabel').value }); refresh(); }
-async function recordBatch() { await api('/api/batch', { supplier: $('sup').value, label: $('batch').value, excursion: $('ex').value, defect: $('de').value }); refresh(); }
-async function certify() { await api('/api/certify', { supplier: $('sup').value, label: $('batch').value }); $('verifyLabel').value = $('batch').value; $('recallLabel').value = $('batch').value; refresh(); }
-async function disclose() { await api('/api/disclose', { supplier: $('sup').value, label: $('batch').value }); refresh(); }
+async function attest() { await api('/api/attest', { supplier: $('sup').value, logger: $('logger').value, label: lot(), profile: $('profile').value, interval: $('interval').value, defect: $('defect').value, validDays: $('validDays').value }); syncLots(); refresh(); }
+async function certify() { const r = await api('/api/certify', { supplier: $('sup').value, label: lot() }); show($('supResult'), r, '✅ Certified: the ZK proof checked membership, the logger signature and the policy.'); syncLots(); refresh(); }
+async function disclose() { const r = await api('/api/disclose', { supplier: $('sup').value, label: lot() }); show($('supResult'), r, '✅ Report of this one lot published.'); refresh(); }
+async function attack(kind) {
+  const r = await api('/api/attack/' + kind, { supplier: $('sup').value, label: lot() });
+  const el = $('supResult');
+  if (r.skipped) { el.className = 'result bad'; el.textContent = 'ℹ️ ' + r.error; }
+  else show(el, r.ok ? { ok: false, error: 'UNEXPECTED: the attack succeeded' } : { ok: true }, '🛡️ Attack rejected by the circuit: ' + (r.error || ''));
+  refresh();
+}
 async function verify() {
   const r = await api('/api/verify', { label: $('verifyLabel').value });
   const el = $('verifyResult');
-  if (r.ok && r.result) { el.className = 'result ok'; el.textContent = '✅ Certified by an approved supplier and compliant with policy. Supplier identity and QA data not revealed.'; }
-  else if (r.ok) { el.className = 'result bad'; el.textContent = '⛔ Not certified (unknown or recalled batch).'; }
+  if (r.ok && r.result) { el.className = 'result ok'; el.textContent = '✅ Certified: approved supplier, accredited logger, compliant, not expired. Identity and readings not revealed.'; }
+  else if (r.ok) { el.className = 'result bad'; el.textContent = '⛔ Not certified (unknown, recalled, expired or revoked).'; }
   else { el.className = 'result bad'; el.textContent = '⛔ ' + r.error; }
   refresh();
 }
-window.addEventListener('sourceseal-ready', refresh);
+async function timeTravel(days) { await api('/api/timeTravel', { days }); refresh(); }
+
+// ------------------------------------------------------------ live chain
+async function loadLive() {
+  const d = window.sourceseal.deployment;
+  if (!d) { $('liveKv').innerHTML = '<dt>status</dt><dd>no deployment record</dd>'; return; }
+  try {
+    const v = await window.sourceseal.readLive();
+    $('liveKv').innerHTML = `
+      <dt>contract (v${v.version})</dt><dd><code>${esc(v.address)}</code></dd>
+      <dt>last tx</dt><dd><code>${esc(v.lastTx.slice(0, 24))}…</code> · block ${v.height} · ${esc(v.time)}</dd>
+      ${Object.entries(v.summary).map(([k, x]) => `<dt>${esc(k)}</dt><dd>${esc(x)}</dd>`).join('')}
+      ${v.version === 1 ? '<dt>note</dt><dd class="sub">This is the v1 deployment. v2 (this page\'s contract) appears here after <code>npm run deploy:preview</code>.</dd>' : ''}`;
+    $('liveRows').innerHTML = v.certificates.map((c) => `<tr><td>${esc(c.lot)}</td><td>${statusPill(c.status)}</td><td>v${c.policyVersion}</td><td class="sub">${esc(c.detail)}</td></tr>`).join('') || '<tr><td colspan="4" class="sub">none</td></tr>';
+    $('liveSteps').innerHTML = (v.steps || []).map((s) => `<tr><td><code>${esc(s.circuit)}</code></td><td>${esc(s.blockHeight || '')}</td><td><code>${esc(s.txId)}</code></td><td class="sub">${esc(s.note || '')}</td></tr>`).join('');
+  } catch (e) {
+    $('liveKv').innerHTML = `<dt>status</dt><dd style="color:var(--bad)">could not reach the Preview indexer: ${esc(e.message)}</dd>`;
+  }
+}
+async function verifyLiveLot() {
+  const el = $('liveResult');
+  el.className = 'result ok'; el.textContent = 'Querying Midnight Preview…';
+  try {
+    const r = await window.sourceseal.verifyLive($('liveLabel').value);
+    el.className = 'result ' + (r.ok ? 'ok' : 'bad');
+    el.textContent = `${r.ok ? '✅' : '⛔'} ${r.reason} (Preview block ${r.height})`;
+  } catch (e) { el.className = 'result bad'; el.textContent = '⛔ ' + e.message; }
+}
+
+// ------------------------------------------------------------ guided tour
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function tour() {
+  document.body.dataset.tour = 'running';
+  $('tourBtn').disabled = true;
+  try { await runTour(); document.body.dataset.tour = 'done'; }
+  catch (e) { document.body.dataset.tour = 'error'; console.error(e); }
+  finally { $('tourBtn').disabled = false; }
+}
+async function runTour() {
+  await api('/api/reset');
+  const step = async (fn, ms = 500) => { await fn(); await refresh(); await sleep(ms); };
+  await step(() => api('/api/approve', { supplier: 'nordic' }));
+  await step(() => api('/api/approve', { supplier: 'andes' }));
+  await step(() => api('/api/approve', { supplier: 'baltic' }));
+  await step(() => api('/api/approveLogger', { logger: 'coldtrace' }));
+  $('sup').value = 'nordic'; $('logger').value = 'coldtrace'; $('batch').value = 'LOT-NV-0001'; $('profile').value = 'compliant';
+  await step(() => attest());
+  await step(() => certify());
+  await step(() => verify());
+  // attacks on a FRESH signed lot, so the rejection comes from the signature check
+  $('batch').value = 'LOT-NV-0002';
+  await step(() => attest());
+  await step(() => attack('tamper'), 900);
+  await step(() => attack('squat'), 900);
+  await step(() => certify());
+  $('batch').value = 'LOT-NV-0003'; $('profile').value = 'one hot hour';
+  await step(() => attest());
+  await step(() => certify(), 900);
+  $('logger').value = 'cheap'; $('batch').value = 'LOT-NV-0004'; $('profile').value = 'compliant';
+  await step(() => attest());
+  await step(() => certify(), 900);
+  $('logger').value = 'coldtrace';
+  await step(() => timeTravel(31));
+  $('verifyLabel').value = 'LOT-NV-0001';
+  await step(() => verify());
+}
+
+window.addEventListener('sourceseal-ready', () => { $('tourBtn').disabled = false; $('tourBtn').title = ''; document.body.dataset.ready = '1'; refresh(); loadLive(); });
 </script>
 <script type="module" src="/src/main.ts"></script>
 </body>
